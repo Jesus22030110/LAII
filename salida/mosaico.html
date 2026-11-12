@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CanvasScript</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d12; }
+  body { display: grid; place-items: center; }
+  canvas { background: #000; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
+</style>
+</head>
+<body>
+<canvas id="lienzo" width="800" height="600"></canvas>
+<script>
+"use strict";
+const ANCHO = 800;
+const ALTO = 600;
+const ctx = document.getElementById("lienzo").getContext("2d");
+ctx.lineCap = "round";
+ctx.lineJoin = "round";
+let fondoColor = "#000000";
+let origenX = 0;
+let origenY = 0;
+let estiloColor = "#ffffff";
+let estiloOpacidad = 1;
+let estiloGrosor = 1;
+let v_columnas = (8);
+let v_paso = (86);
+let v_tinta = ("#7dd3fc");
+let v_acento = ("#fb7185");
+function aplicar() {
+  ctx.fillStyle = estiloColor;
+  ctx.strokeStyle = estiloColor;
+  ctx.globalAlpha = estiloOpacidad;
+  ctx.lineWidth = estiloGrosor;
+}
+function render(tiempo) {
+  ctx.clearRect(0, 0, ANCHO, ALTO);
+  origenX = 0;
+  origenY = 0;
+  estiloColor = "#ffffff";
+  estiloOpacidad = 1;
+  estiloGrosor = 1;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fondoColor;
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+  fondoColor = ("#0b1020");
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fondoColor;
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+  ctx.restore();
+  estiloGrosor = (2);
+  estiloOpacidad = (1);
+  for (let v_fila = (0); v_fila <= (5); v_fila++) {
+    for (let v_col = (0); v_col <= (v_columnas); v_col++) {
+      if ((((v_fila + v_col) % 2) == 0)) {
+        estiloColor = (v_tinta);
+        {
+          const _r = (24);
+          if (_r > 0) {
+            aplicar();
+            ctx.beginPath();
+            ctx.arc(origenX + ((70 + (v_col * v_paso))), origenY + ((80 + (v_fila * 78))), _r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else {
+        estiloColor = (v_acento);
+        aplicar();
+        ctx.fillRect(origenX + (((70 + (v_col * v_paso)) - 18)), origenY + (((80 + (v_fila * 78)) - 18)), (36), (36));
+      }
+    }
+  }
+  estiloColor = ("#e2e8f0");
+  aplicar();
+  ctx.beginPath();
+  ctx.moveTo(origenX + (40), origenY + (530));
+  ctx.lineTo(origenX + (760), origenY + (530));
+  ctx.stroke();
+  aplicar();
+  ctx.font = (28) + 'px sans-serif';
+  ctx.fillText("CanvasScript", origenX + (40), origenY + (570));
+}
+render(0);
+</script>
+</body>
+</html>

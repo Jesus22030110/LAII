@@ -1,0 +1,17 @@
+// Órbita: lo fijo se dibuja una vez por cuadro y animar usa tiempo, en segundos.
+
+lienzo(800, 500);
+fondo(#0f172a);
+
+color(#1e293b);
+repetir i desde 0 hasta 23 {
+    decimal ang = i * PI / 12;
+    circulo(400 + cos(ang) * 180, 250 + sen(ang) * 180, 5);
+}
+
+animar {
+    color(#fbbf24);
+    circulo(400 + cos(tiempo) * 180, 250 + sen(tiempo) * 180, 16);
+    color(#fb7185);
+    circulo(400 + cos(tiempo * 2) * 90, 250 + sen(tiempo * 2) * 90, 10);
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CanvasScript</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d12; }
+  body { display: grid; place-items: center; }
+  canvas { background: #000; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
+</style>
+</head>
+<body>
+<canvas id="lienzo" width="700" height="700"></canvas>
+<script>
+"use strict";
+const ANCHO = 700;
+const ALTO = 700;
+const ctx = document.getElementById("lienzo").getContext("2d");
+ctx.lineCap = "round";
+ctx.lineJoin = "round";
+let fondoColor = "#000000";
+let origenX = 0;
+let origenY = 0;
+let estiloColor = "#ffffff";
+let estiloOpacidad = 1;
+let estiloGrosor = 1;
+function aplicar() {
+  ctx.fillStyle = estiloColor;
+  ctx.strokeStyle = estiloColor;
+  ctx.globalAlpha = estiloOpacidad;
+  ctx.lineWidth = estiloGrosor;
+}
+function render(tiempo) {
+  ctx.clearRect(0, 0, ANCHO, ALTO);
+  origenX = 0;
+  origenY = 0;
+  estiloColor = "#ffffff";
+  estiloOpacidad = 1;
+  estiloGrosor = 1;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fondoColor;
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+  fondoColor = ("#09090b");
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fondoColor;
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+  ctx.restore();
+  origenX = (350);
+  origenY = (350);
+  for (let v_k = (0); v_k <= (5); v_k++) {
+    estiloOpacidad = ((0.28 + (v_k * 0.12)));
+    estiloColor = ("#c4b5fd");
+    for (let v_i = (0); v_i <= (17); v_i++) {
+      let v_ang = (((v_i * Math.PI) / 9));
+      let v_radio = ((50 + (v_k * 46)));
+      {
+        const _r = ((8 + (v_k * 2)));
+        if (_r > 0) {
+          aplicar();
+          ctx.beginPath();
+          ctx.arc(origenX + ((Math.cos(v_ang) * v_radio)), origenY + ((Math.sin(v_ang) * v_radio)), _r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+  estiloOpacidad = (1);
+  estiloColor = ("#fafafa");
+  aplicar();
+  ctx.font = (28) + 'px sans-serif';
+  ctx.fillText("mandala", origenX + ((-70)), origenY + (310));
+}
+render(0);
+</script>
+</body>
+</html>

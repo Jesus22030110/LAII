@@ -1,0 +1,28 @@
+// Mosaico: repetición, decisión y las dos formas de dibujar.
+
+lienzo(800, 600);
+fondo(#0b1020);
+
+entero columnas = 8;
+decimal paso = 86;
+color tinta = #7dd3fc;
+color acento = #fb7185;
+
+grosor(2);
+opacidad(1);
+
+repetir fila desde 0 hasta 5 {
+    repetir col desde 0 hasta columnas {
+        si ((fila + col) % 2 == 0) {
+            color(tinta);
+            dibujar circulo(70 + col * paso, 80 + fila * 78, 24);
+        } sino {
+            color(acento);
+            dibujar rectangulo(70 + col * paso - 18, 80 + fila * 78 - 18, 36, 36);
+        }
+    }
+}
+
+color(#e2e8f0);
+linea(40, 530, 760, 530);
+texto(40, 570, "CanvasScript", 28);

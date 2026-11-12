@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CanvasScript</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d12; }
+  body { display: grid; place-items: center; }
+  canvas { background: #000; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
+</style>
+</head>
+<body>
+<canvas id="lienzo" width="800" height="500"></canvas>
+<script>
+"use strict";
+const ANCHO = 800;
+const ALTO = 500;
+const ctx = document.getElementById("lienzo").getContext("2d");
+ctx.lineCap = "round";
+ctx.lineJoin = "round";
+let fondoColor = "#000000";
+let origenX = 0;
+let origenY = 0;
+let estiloColor = "#ffffff";
+let estiloOpacidad = 1;
+let estiloGrosor = 1;
+function aplicar() {
+  ctx.fillStyle = estiloColor;
+  ctx.strokeStyle = estiloColor;
+  ctx.globalAlpha = estiloOpacidad;
+  ctx.lineWidth = estiloGrosor;
+}
+function render(tiempo) {
+  ctx.clearRect(0, 0, ANCHO, ALTO);
+  origenX = 0;
+  origenY = 0;
+  estiloColor = "#ffffff";
+  estiloOpacidad = 1;
+  estiloGrosor = 1;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fondoColor;
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+  fondoColor = ("#0f172a");
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fondoColor;
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+  ctx.restore();
+  estiloColor = ("#1e293b");
+  for (let v_i = (0); v_i <= (23); v_i++) {
+    let v_ang = (((v_i * Math.PI) / 12));
+    {
+      const _r = (5);
+      if (_r > 0) {
+        aplicar();
+        ctx.beginPath();
+        ctx.arc(origenX + ((400 + (Math.cos(v_ang) * 180))), origenY + ((250 + (Math.sin(v_ang) * 180))), _r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  {
+    estiloColor = ("#fbbf24");
+    {
+      const _r = (16);
+      if (_r > 0) {
+        aplicar();
+        ctx.beginPath();
+        ctx.arc(origenX + ((400 + (Math.cos(tiempo) * 180))), origenY + ((250 + (Math.sin(tiempo) * 180))), _r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    estiloColor = ("#fb7185");
+    {
+      const _r = (10);
+      if (_r > 0) {
+        aplicar();
+        ctx.beginPath();
+        ctx.arc(origenX + ((400 + (Math.cos((tiempo * 2)) * 90))), origenY + ((250 + (Math.sin((tiempo * 2)) * 90))), _r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+}
+let _t0 = null;
+function _cuadro(ts) {
+  if (_t0 === null) _t0 = ts;
+  render((ts - _t0) / 1000);
+  requestAnimationFrame(_cuadro);
+}
+requestAnimationFrame(_cuadro);
+</script>
+</body>
+</html>

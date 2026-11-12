@@ -1,0 +1,19 @@
+// Mandala: el origen se mueve al centro y los anillos se calculan con seno y coseno.
+
+lienzo(700, 700);
+fondo(#09090b);
+
+mover(350, 350);
+repetir k desde 0 hasta 5 {
+    opacidad(0.28 + k * 0.12);
+    color(#c4b5fd);
+    repetir i desde 0 hasta 17 {
+        decimal ang = i * PI / 9;
+        decimal radio = 50 + k * 46;
+        circulo(cos(ang) * radio, sen(ang) * radio, 8 + k * 2);
+    }
+}
+
+opacidad(1);
+color(#fafafa);
+texto(-70, 310, "mandala", 28);
