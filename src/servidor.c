@@ -229,7 +229,8 @@ int servir(void) {
     memset(&dir, 0, sizeof dir);
     dir.sin_family = AF_INET;
     dir.sin_port = htons(PUERTO);
-    dir.sin_addr.s_addr = htonl(0x7F000001);
+    /* 0.0.0.0: el puerto que publica Docker no entra si solo se escucha en 127.0.0.1. */
+    dir.sin_addr.s_addr = htonl(INADDR_ANY);
     if (bind(s, (struct sockaddr *)&dir, sizeof dir) != 0) {
         perror("bind");
         close(s);

@@ -17,6 +17,16 @@ El editor queda en [http://127.0.0.1:8765](http://127.0.0.1:8765). A la izquierd
 
 Sin el editor, el mismo comando escribe `salida/mosaico.html`. Ese archivo se abre solo en el navegador.
 
+## Con Docker
+
+Hace falta Docker Desktop, o Docker Engine con el complemento Compose. Desde esta carpeta:
+
+```bash
+docker compose up --build
+```
+
+El editor queda en [http://127.0.0.1:8765](http://127.0.0.1:8765). Ctrl+C detiene el contenedor. La primera vez tarda porque descarga la imagen y compila el proyecto.
+
 ## El lenguaje
 
 ```canvas
