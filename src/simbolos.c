@@ -1,71 +1,33 @@
 #include "simbolos.h"
 
-#include <stdio.h>
 #include <string.h>
 
-void tabla_init(Tabla *t, Buf *traza) {
-    memset(t, 0, sizeof *t);
-    t->traza = traza;
-    buf_add(traza, "ámbito global 0\n");
+/* Tabla plana: Id, Nombre, Tipo y valor. El léxico llena Id y Nombre.
+   Tipo y valor los completa el análisis semántico. */
+
+void tabla_poner(Tabla *t, Arena *a, const char *nombre, int linea) {
+    if (tabla_buscar(t, nombre)) return;
+    if (t->n >= MAX_SIMBOLOS) return;
+    Simbolo *s = &t->v[t->n++];
+    s->id = t->n;
+    s->nombre = arena_str(a, nombre);
+    s->tipo[0] = 0;
+    s->valor[0] = 0;
+    s->linea = linea;
 }
 
-int tabla_abrir(Tabla *t) {
-    if (t->tope + 1 >= MAX_AMBITOS) return 0;
-    int padre = t->pila[t->tope].id;
-    t->tope++;
-    t->siguiente++;
-    t->pila[t->tope].n = 0;
-    t->pila[t->tope].id = t->siguiente;
-    buf_fmt(t->traza, "abrir ámbito %d (dentro de %d)\n", t->siguiente, padre);
-    return 1;
-}
-
-void tabla_cerrar(Tabla *t) {
-    if (t->tope <= 0) return;
-    int id = t->pila[t->tope].id;
-    t->tope--;
-    buf_fmt(t->traza, "cerrar ámbito %d\n", id);
-}
-
-int tabla_insertar(Tabla *t, char *nombre, char *tipo, int linea, int reservado, Info **prev) {
-    Ambito *c = &t->pila[t->tope];
-    for (int i = 0; i < c->n; i++) {
-        if (strcmp(c->v[i].nombre, nombre) == 0) {
-            if (prev) *prev = &c->v[i];
-            return 1;
-        }
-    }
-    if (c->n >= MAX_NOMBRES) return -1;
-    Info *info = &c->v[c->n++];
-    info->nombre = nombre;
-    info->tipo = tipo;
-    info->linea = linea;
-    info->ambito = c->id;
-    info->reservado = reservado;
-    if (linea == 0)
-        buf_fmt(t->traza, "insertar '%s' tipo=%s ámbito=%d predefinido\n", nombre, tipo, c->id);
-    else
-        buf_fmt(t->traza, "insertar '%s' tipo=%s ámbito=%d línea %d\n", nombre, tipo, c->id, linea);
-    if (prev) *prev = NULL;
-    return 0;
-}
-
-Info *tabla_buscar(Tabla *t, const char *nombre) {
-    for (int nivel = t->tope; nivel >= 0; nivel--) {
-        Ambito *c = &t->pila[nivel];
-        for (int i = 0; i < c->n; i++) {
-            if (strcmp(c->v[i].nombre, nombre) == 0) {
-                Info *info = &c->v[i];
-                if (info->linea == 0)
-                    buf_fmt(t->traza, "buscar '%s' → %s , ámbito %d , predefinido\n",
-                            nombre, info->tipo, c->id);
-                else
-                    buf_fmt(t->traza, "buscar '%s' → %s , ámbito %d , línea %d\n",
-                            nombre, info->tipo, c->id, info->linea);
-                return info;
-            }
-        }
-    }
-    buf_fmt(t->traza, "buscar '%s' → no está\n", nombre);
+Simbolo *tabla_buscar(Tabla *t, const char *nombre) {
+    for (int i = 0; i < t->n; i++)
+        if (strcmp(t->v[i].nombre, nombre) == 0) return &t->v[i];
     return NULL;
+}
+
+void tabla_volcar(const Tabla *t, Buf *b) {
+    buf_add(b, "Id  Nombre               Tipo            valor\n");
+    for (int i = 0; i < t->n; i++) {
+        const Simbolo *s = &t->v[i];
+        buf_fmt(b, "%-3d %-20s %-15s %s\n", s->id, s->nombre,
+                s->tipo[0] ? s->tipo : "—", s->valor[0] ? s->valor : "—");
+    }
+    if (!t->n) buf_add(b, "(vacía)\n");
 }

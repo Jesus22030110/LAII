@@ -2,30 +2,50 @@
 
 Mini lenguaje para dibujar en un lienzo y animar figuras. El programa se escribe en texto y un compilador lo pasa por las fases de Lenguajes y Autómatas II hasta dejar un HTML que usa canvas.
 
-## Cómo correrlo
+## Cómo ejecutarlo
 
-Desde esta carpeta:
+El repositorio es [https://github.com/Jesus22030110/LAII.git](https://github.com/Jesus22030110/LAII.git).
 
-```bash
-make
-./comprobar
-./canvasscript ejemplos/mosaico.canvas --fases
-./canvasscript servir
-```
+### Con Docker
 
-El editor queda en [http://127.0.0.1:8765](http://127.0.0.1:8765). A la izquierda va el fuente, a la derecha el dibujo, y abajo se pueden ver los tokens, el árbol, la tabla de símbolos y la notación posfija. Ctrl+Enter (o Cmd+Enter) vuelve a compilar.
-
-Sin el editor, el mismo comando escribe `salida/mosaico.html`. Ese archivo se abre solo en el navegador.
-
-## Con Docker
-
-Hace falta Docker Desktop, o Docker Engine con el complemento Compose. Desde esta carpeta:
+Hace falta Docker Desktop (o Docker Engine con el complemento Compose).
 
 ```bash
+git clone https://github.com/Jesus22030110/LAII.git
+cd LAII
 docker compose up --build
 ```
 
-El editor queda en [http://127.0.0.1:8765](http://127.0.0.1:8765). Ctrl+C detiene el contenedor. La primera vez tarda porque descarga la imagen y compila el proyecto.
+La primera vez tarda: descarga la imagen y compila. El editor queda en [http://127.0.0.1:8765](http://127.0.0.1:8765). Ctrl+C detiene el contenedor.
+
+### Sin Docker
+
+Hace falta `make` y un compilador de C. En Mac, si `make` dice que no encuentra `cc`, primero se instalan las herramientas con `xcode-select --install`.
+
+```bash
+git clone https://github.com/Jesus22030110/LAII.git
+cd LAII
+make
+./canvasscript servir
+```
+
+La dirección es la misma: [http://127.0.0.1:8765](http://127.0.0.1:8765). Ctrl+C detiene el servidor.
+
+Para comprobar que el compilador sigue haciendo lo esperado:
+
+```bash
+make check
+```
+
+Para compilar un archivo sin abrir el editor:
+
+```bash
+./canvasscript ejemplos/mosaico.canvas --fases
+```
+
+Eso imprime el léxico y la tabla de símbolos. En esta entrega no se genera el dibujo.
+
+En el editor, el programa va a la izquierda y el recuadro del dibujo a la derecha. Abajo están la pila de errores, el léxico y la tabla de símbolos. Ctrl+Enter (o Cmd+Enter) vuelve a analizar. El puerto es el 8765; si ya está ocupado, el servidor no arranca.
 
 ## El lenguaje
 

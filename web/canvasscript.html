@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CanvasScript</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 16px/1.4 Arial, Helvetica, sans-serif;
+    color: #1e293b;
+    background: #eef2f6;
+    padding: 20px;
+  }
+  .marco {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    display: grid;
+    grid-template-rows: 60px 28px minmax(0, 1fr) 40px;
+    overflow: hidden;
+  }
+  .barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-weight: 700;
+    font-size: 20px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  button {
+    font: inherit;
+    font-weight: 700;
+    color: #fff;
+    background: #2563eb;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 18px;
+    cursor: pointer;
+  }
+  button:hover { background: #1d4ed8; }
+  .etiquetas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    padding: 8px 18px 0;
+    color: #64748b;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  .panes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 8px 18px 12px;
+    min-height: 0;
+  }
+  textarea, .dibujo {
+    width: 100%;
+    height: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+  }
+  textarea {
+    resize: none;
+    padding: 16px;
+    font: 18px/1.55 ui-monospace, Menlo, Consolas, monospace;
+    color: #0f172a;
+  }
+  textarea:focus { outline: 2px solid #bfdbfe; }
+  .dibujo {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  canvas { max-width: 100%; max-height: 100%; background: #fff; }
+  .pie {
+    padding: 4px 18px 10px;
+    color: #15803d;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="marco">
+  <div class="barra">
+    <span>CanvasScript</span>
+    <button id="compilar" type="button">Compilar</button>
+  </div>
+  <div class="etiquetas">
+    <span>programa</span>
+    <span>dibujo</span>
+  </div>
+  <div class="panes">
+    <textarea id="programa" spellcheck="false">lienzo(400, 300);
+fondo(#e8f1fb);
+color(#3b82f6);
+circulo(80, 90, 36);
+color(#f59e0b);
+rectangulo(160, 60, 90, 50);</textarea>
+    <div class="dibujo"><canvas id="lienzo" width="400" height="300"></canvas></div>
+  </div>
+  <div class="pie" id="estado">sin errores</div>
+</div>
+<script>
+const programa = document.getElementById("programa");
+const lienzo = document.getElementById("lienzo");
+const estado = document.getElementById("estado");
+const ctx = lienzo.getContext("2d");
+
+document.getElementById("compilar").addEventListener("click", compilar);
+
+function args(texto) {
+  const partes = [];
+  let actual = "";
+  let comilla = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (c === '"') { comilla = !comilla; actual += c; continue; }
+    if (c === "," && !comilla) { partes.push(actual.trim()); actual = ""; continue; }
+    actual += c;
+  }
+  if (actual.trim()) partes.push(actual.trim());
+  return partes;
+}
+
+function num(valor, nombre) {
+  const n = Number(valor);
+  if (!Number.isFinite(n)) throw new Error(nombre + " tiene que ser un número");
+  return n;
+}
+
+function hex(valor) {
+  const m = String(valor).trim().match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+  if (!m) throw new Error("el color se escribe #RGB o #RRGGBB");
+  let h = m[1];
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  return "#" + h;
+}
+
+function compilar() {
+  const lineas = programa.value.split(";");
+  let ancho = 400, alto = 300, fondo = "#ffffff", tinta = "#222222";
+  const ordenes = [];
+  try {
+    for (const cruda of lineas) {
+      const s = cruda.replace(/\/\/.*$/g, "").trim();
+      if (!s) continue;
+      const m = s.match(/^([A-Za-z]+)\s*\(([\s\S]*)\)$/);
+      if (!m) throw new Error("no entiendo: " + s);
+      const nombre = m[1];
+      const a = args(m[2]);
+      if (nombre === "lienzo") {
+        ancho = num(a[0], "ancho");
+        alto = num(a[1], "alto");
+      } else if (nombre === "fondo") {
+        fondo = hex(a[0]);
+      } else if (nombre === "color") {
+        tinta = hex(a[0]);
+      } else if (nombre === "circulo") {
+        ordenes.push(["circulo", num(a[0], "x"), num(a[1], "y"), num(a[2], "radio"), tinta]);
+      } else if (nombre === "rectangulo") {
+        ordenes.push(["rectangulo", num(a[0], "x"), num(a[1], "y"), num(a[2], "ancho"), num(a[3], "alto"), tinta]);
+      } else if (nombre === "linea") {
+        ordenes.push(["linea", num(a[0], "x1"), num(a[1], "y1"), num(a[2], "x2"), num(a[3], "y2"), tinta]);
+      } else if (nombre === "texto") {
+        const mensaje = a[2] && a[2][0] === '"' ? a[2].slice(1, -1) : a[2];
+        ordenes.push(["texto", num(a[0], "x"), num(a[1], "y"), mensaje, num(a[3], "tamaño"), tinta]);
+      } else {
+        throw new Error("solo dibuja lienzo, fondo, color, circulo, rectangulo, linea y texto");
+      }
+    }
+  } catch (e) {
+    estado.textContent = e.message;
+    return;
+  }
+  lienzo.width = ancho;
+  lienzo.height = alto;
+  ctx.fillStyle = fondo;
+  ctx.fillRect(0, 0, ancho, alto);
+  ctx.lineWidth = 2;
+  for (const o of ordenes) {
+    ctx.fillStyle = o[o.length - 1];
+    ctx.strokeStyle = o[o.length - 1];
+    if (o[0] === "circulo") {
+      ctx.beginPath();
+      ctx.arc(o[1], o[2], o[3], 0, Math.PI * 2);
+      ctx.fill();
+    } else if (o[0] === "rectangulo") {
+      ctx.fillRect(o[1], o[2], o[3], o[4]);
+    } else if (o[0] === "linea") {
+      ctx.beginPath();
+      ctx.moveTo(o[1], o[2]);
+      ctx.lineTo(o[3], o[4]);
+      ctx.stroke();
+    } else if (o[0] === "texto") {
+      ctx.font = o[4] + "px Arial";
+      ctx.fillText(o[3], o[1], o[2]);
+    }
+  }
+  estado.textContent = "sin errores";
+}
+
+compilar();
+</script>
+</body>
+</html>

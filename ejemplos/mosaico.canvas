@@ -1,28 +1,49 @@
-// Mosaico: repetición, decisión y las dos formas de dibujar.
+// Shapes.
 
-lienzo(800, 600);
-fondo(#0b1020);
+create circle sol;
+sol.x = 110;
+sol.y = 100;
+sol.radius = 36;
+sol.fill_color = #3b82f6;
+sol.stroke_color = #1e3a8a;
 
-entero columnas = 8;
-decimal paso = 86;
-color tinta = #7dd3fc;
-color acento = #fb7185;
+create rectangle box;
+box.x = 200;
+box.y = 70;
+box.width = 110;
+box.height = 60;
+box.fill_color = #f59e0b;
 
-grosor(2);
-opacidad(1);
+create square block;
+block.x = 360;
+block.y = 75;
+block.width = 56;
+block.fill_color = #22c55e;
 
-repetir fila desde 0 hasta 5 {
-    repetir col desde 0 hasta columnas {
-        si ((fila + col) % 2 == 0) {
-            color(tinta);
-            dibujar circulo(70 + col * paso, 80 + fila * 78, 24);
-        } sino {
-            color(acento);
-            dibujar rectangulo(70 + col * paso - 18, 80 + fila * 78 - 18, 36, 36);
-        }
-    }
-}
+create triangle peak;
+peak.x = 120;
+peak.y = 230;
+peak.base = 80;
+peak.height = 60;
+peak.fill_color = #fb7185;
 
-color(#e2e8f0);
-linea(40, 530, 760, 530);
-texto(40, 570, "CanvasScript", 28);
+create polygon seal;
+seal.x = 250;
+seal.y = 230;
+seal.sides = 6;
+seal.width = 80;
+seal.height = 80;
+seal.fill_color = #a78bfa;
+
+create line ground;
+ground.x = 40;
+ground.y = 310;
+ground.end_x = 560;
+ground.end_y = 310;
+ground.stroke_color = #334155;
+
+create text title;
+title.x = 360;
+title.y = 250;
+title.message = "test";
+title.stroke_color = #0f172a;

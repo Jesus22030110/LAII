@@ -133,20 +133,22 @@ Nodo *nodo_nuevo(Arena *a, TipoNodo tipo, int linea, int columna) {
     return n;
 }
 
-void error_agregar(Errores *e, const char *fase, int linea, int columna, const char *fmt, ...) {
+void error_agregar(Errores *e, const char *fase, int linea, int columna, const char *token, const char *fmt, ...) {
     if (e->n > MAX_ERRORES) return;
     if (e->n == MAX_ERRORES) {
         Error *x = &e->v[e->n++];
         snprintf(x->fase, sizeof x->fase, "%s", fase);
         x->linea = linea;
         x->columna = columna;
-        snprintf(x->mensaje, sizeof x->mensaje, "hay más errores; se detuvo el reporte");
+        x->token[0] = 0;
+        snprintf(x->mensaje, sizeof x->mensaje, "hay más errores y el reporte se cortó");
         return;
     }
     Error *x = &e->v[e->n++];
     snprintf(x->fase, sizeof x->fase, "%s", fase);
     x->linea = linea;
     x->columna = columna;
+    snprintf(x->token, sizeof x->token, "%s", token ? token : "");
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(x->mensaje, sizeof x->mensaje, fmt, ap);
@@ -196,57 +198,22 @@ char *leer_archivo(const char *ruta) {
 const char *token_nombre(TipoToken t) {
     switch (t) {
     case TK_EOF: return "EOF";
-    case TK_IDENT: return "IDENT";
-    case TK_ENTERO: case TK_KW_ENTERO: return "ENTERO";
-    case TK_DECIMAL: case TK_KW_DECIMAL: return "DECIMAL";
-    case TK_CADENA: case TK_KW_CADENA: return "CADENA";
-    case TK_COLOR: case TK_KW_COLOR: return "COLOR";
-    case TK_PLUS: return "PLUS";
-    case TK_MINUS: return "MINUS";
-    case TK_STAR: return "STAR";
-    case TK_SLASH: return "SLASH";
-    case TK_PERCENT: return "PERCENT";
-    case TK_IGUAL: return "IGUAL";
-    case TK_EQEQ: return "EQEQ";
-    case TK_NE: return "NE";
-    case TK_LT: return "LT";
-    case TK_GT: return "GT";
-    case TK_LE: return "LE";
-    case TK_GE: return "GE";
-    case TK_Y: return "Y";
-    case TK_O: return "O";
-    case TK_NOT: return "NOT";
-    case TK_LPAREN: return "LPAREN";
-    case TK_RPAREN: return "RPAREN";
-    case TK_LLLAVE: return "LLLAVE";
-    case TK_RLLAVE: return "RLLAVE";
-    case TK_COMA: return "COMA";
-    case TK_PUNTOCOMA: return "PUNTOCOMA";
-    case TK_LIENZO: return "LIENZO";
-    case TK_FONDO: return "FONDO";
-    case TK_OPACIDAD: return "OPACIDAD";
-    case TK_GROSOR: return "GROSOR";
-    case TK_CIRCULO: return "CIRCULO";
-    case TK_RECTANGULO: return "RECTANGULO";
-    case TK_LINEA: return "LINEA";
-    case TK_TEXTO: return "TEXTO";
-    case TK_LIMPIAR: return "LIMPIAR";
-    case TK_DIBUJAR: return "DIBUJAR";
-    case TK_MOVER: return "MOVER";
-    case TK_SI: return "SI";
-    case TK_SINO: return "SINO";
-    case TK_REPETIR: return "REPETIR";
-    case TK_DESDE: return "DESDE";
-    case TK_HASTA: return "HASTA";
-    case TK_MIENTRAS: return "MIENTRAS";
-    case TK_ANIMAR: return "ANIMAR";
-    case TK_COS: return "COS";
-    case TK_SEN: return "SEN";
-    case TK_ABS: return "ABS";
-    case TK_ALEATORIO: return "ALEATORIO";
-    case TK_NO: return "NO";
-    case TK_VERDADERO: return "VERDADERO";
-    case TK_FALSO: return "FALSO";
+    case TK_IDENT: return "IDENTIFICADOR";
+    case TK_NUMERO: return "NUMERO";
+    case TK_COLOR: return "COLOR";
+    case TK_CADENA: return "CADENA";
+    case TK_SI: case TK_SINO: case TK_MIENTRAS: case TK_BREAK:
+    case TK_CREAR: case TK_OCULTAR: case TK_MOVER: case TK_ROTAR:
+    case TK_REFLEJAR_H: case TK_REFLEJAR_V:
+        return "RESERVADA";
+    case TK_TIPO: return "TIPO";
+    case TK_ATRIB: return "ATRIBUTO";
+    case TK_IGUAL: case TK_PLUS: case TK_MINUS: case TK_STAR: case TK_SLASH:
+    case TK_GT: case TK_LT: case TK_GE: case TK_LE: case TK_EQEQ: case TK_NE:
+        return "OPERADOR";
+    case TK_LPAREN: case TK_RPAREN: case TK_LLLAVE: case TK_RLLAVE:
+    case TK_PUNTO: case TK_PUNTOCOMA: case TK_COMA:
+        return "DELIMITADOR";
     }
     return "?";
 }
@@ -260,9 +227,10 @@ const char *token_esperado(TipoToken t) {
     case TK_LLLAVE: return "'{'";
     case TK_RLLAVE: return "'}'";
     case TK_IGUAL: return "'='";
+    case TK_PUNTO: return "'.'";
     case TK_IDENT: return "un nombre";
-    case TK_DESDE: return "'desde'";
-    case TK_HASTA: return "'hasta'";
+    case TK_TIPO: return "un tipo de objeto";
+    case TK_ATRIB: return "un atributo";
     default: return token_nombre(t);
     }
 }

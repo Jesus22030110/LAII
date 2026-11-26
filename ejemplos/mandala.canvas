@@ -1,19 +1,22 @@
-// Mandala: el origen se mueve al centro y los anillos se calculan con seno y coseno.
+// Nested if and while.
 
-lienzo(700, 700);
-fondo(#09090b);
+x_coord = 80;
+y_coord = 0;
 
-mover(350, 350);
-repetir k desde 0 hasta 5 {
-    opacidad(0.28 + k * 0.12);
-    color(#c4b5fd);
-    repetir i desde 0 hasta 17 {
-        decimal ang = i * PI / 9;
-        decimal radio = 50 + k * 46;
-        circulo(cos(ang) * radio, sen(ang) * radio, 8 + k * 2);
+if (x_coord > 10) {
+    while (y_coord < 5) {
+        y_coord = y_coord + 1;
     }
+    create square box;
+    box.x = x_coord;
+    box.y = y_coord;
+    box.width = 70;
+    box.fill_color = #34d399;
+    box.stroke_color = #065f46;
+} else {
+    create circle other;
+    other.x = 200;
+    other.y = 120;
+    other.radius = 30;
+    other.fill_color = #f87171;
 }
-
-opacidad(1);
-color(#fafafa);
-texto(-70, 310, "mandala", 28);

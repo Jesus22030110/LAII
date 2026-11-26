@@ -35,7 +35,10 @@ static void imprimir_fases(Resultado *r) {
 static void imprimir_errores(Resultado *r) {
     for (int i = 0; i < r->errores.n; i++) {
         Error *e = &r->errores.v[i];
-        printf("[%s] línea %d, columna %d: %s\n", e->fase, e->linea, e->columna, e->mensaje);
+        if (e->token[0])
+            printf("[%s] línea %d, columna %d, token '%s': %s\n", e->fase, e->linea, e->columna, e->token, e->mensaje);
+        else
+            printf("[%s] línea %d, columna %d: %s\n", e->fase, e->linea, e->columna, e->mensaje);
     }
 }
 
@@ -70,6 +73,11 @@ int main(int argc, char **argv) {
         imprimir_errores(&r);
         resultado_free(&r);
         return 1;
+    }
+    if (r.html.n == 0) {
+        printf("análisis léxico sin errores\n");
+        resultado_free(&r);
+        return 0;
     }
 
     char automatica[512];

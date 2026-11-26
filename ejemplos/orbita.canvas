@@ -1,17 +1,30 @@
-// Órbita: lo fijo se dibuja una vez por cuadro y animar usa tiempo, en segundos.
+// Move, rotate and reflect.
 
-lienzo(800, 500);
-fondo(#0f172a);
+create circle sol;
+sol.x = 160;
+sol.y = 120;
+sol.radius = 26;
+sol.fill_color = #fbbf24;
 
-color(#1e293b);
-repetir i desde 0 hasta 23 {
-    decimal ang = i * PI / 12;
-    circulo(400 + cos(ang) * 180, 250 + sen(ang) * 180, 5);
-}
+create rectangle box;
+box.x = 80;
+box.y = 200;
+box.width = 90;
+box.height = 40;
+box.fill_color = #38bdf8;
+rotate box (20);
+reflect_h box;
 
-animar {
-    color(#fbbf24);
-    circulo(400 + cos(tiempo) * 180, 250 + sen(tiempo) * 180, 16);
-    color(#fb7185);
-    circulo(400 + cos(tiempo * 2) * 90, 250 + sen(tiempo * 2) * 90, 10);
+create triangle arrow;
+arrow.x = 420;
+arrow.y = 180;
+arrow.base = 70;
+arrow.height = 50;
+arrow.fill_color = #fb7185;
+reflect_v arrow;
+
+steps = 0;
+while (steps < 4) {
+    move sol (160 + steps * 40, 120);
+    steps = steps + 1;
 }

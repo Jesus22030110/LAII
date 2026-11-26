@@ -160,9 +160,9 @@ static void atender(int fd) {
         }
     } else if (strcmp(metodo, "GET") == 0 && strcmp(ruta, "/ejemplos") == 0) {
         const char *js =
-            "[{\"archivo\":\"mosaico.canvas\",\"titulo\":\"Mosaico\"},"
-            "{\"archivo\":\"orbita.canvas\",\"titulo\":\"Órbita\"},"
-            "{\"archivo\":\"mandala.canvas\",\"titulo\":\"Mandala\"},"
+            "[{\"archivo\":\"mosaico.canvas\",\"titulo\":\"Escena\"},"
+            "{\"archivo\":\"orbita.canvas\",\"titulo\":\"Acciones\"},"
+            "{\"archivo\":\"mandala.canvas\",\"titulo\":\"Decision\"},"
             "{\"archivo\":\"con_errores.canvas\",\"titulo\":\"Con errores\"}]";
         responder(fd, 200, "application/json; charset=utf-8", js, strlen(js));
     } else if (strcmp(metodo, "GET") == 0 && strncmp(ruta, "/ejemplo/", 9) == 0) {
@@ -187,9 +187,12 @@ static void atender(int fd) {
         buf_fmt(&out, "{\"ok\":%s,\"errores\":[", r.ok ? "true" : "false");
         for (int i = 0; i < r.errores.n; i++) {
             if (i) buf_add(&out, ",");
-            char linea[320];
-            snprintf(linea, sizeof linea, "[%s] línea %d, columna %d: %s",
+            char linea[480];
+            snprintf(linea, sizeof linea, "[%s] línea %d, columna %d%s%s%s: %s",
                      r.errores.v[i].fase, r.errores.v[i].linea, r.errores.v[i].columna,
+                     r.errores.v[i].token[0] ? ", token '" : "",
+                     r.errores.v[i].token,
+                     r.errores.v[i].token[0] ? "'" : "",
                      r.errores.v[i].mensaje);
             json_escape(&out, linea);
         }

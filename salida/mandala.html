@@ -1,77 +1,73 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<title>CanvasScript</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #0b0d12; }
-  body { display: grid; place-items: center; }
-  canvas { background: #000; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
-</style>
-</head>
-<body>
-<canvas id="lienzo" width="700" height="700"></canvas>
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
+<style>html,body{margin:0;height:100%;background:#eef2f6;}body{display:grid;place-items:center;}canvas{background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.08);}</style>
+<canvas id="lienzo" width="640" height="360"></canvas>
 <script>
-"use strict";
-const ANCHO = 700;
-const ALTO = 700;
 const ctx = document.getElementById("lienzo").getContext("2d");
-ctx.lineCap = "round";
-ctx.lineJoin = "round";
-let fondoColor = "#000000";
-let origenX = 0;
-let origenY = 0;
-let estiloColor = "#ffffff";
-let estiloOpacidad = 1;
-let estiloGrosor = 1;
-function aplicar() {
-  ctx.fillStyle = estiloColor;
-  ctx.strokeStyle = estiloColor;
-  ctx.globalAlpha = estiloOpacidad;
-  ctx.lineWidth = estiloGrosor;
+const escena = {};
+const orden = [];
+let __pasos = 0;
+function __sigue(){ return ++__pasos <= 10000; }
+function crear(nombre, tipo){
+  const o = {tipo:tipo, x:0, y:0, rot:0, flipH:false, flipV:false, visible:true,
+    fondo:null, borde:"#000000", grosor:4, radio:30, ancho:80, alto:50,
+    fin_x:80, fin_y:0, mensaje:"", base:60, altura:50, lados:5};
+  escena[nombre] = o; orden.push(o);
 }
-function render(tiempo) {
-  ctx.clearRect(0, 0, ANCHO, ALTO);
-  origenX = 0;
-  origenY = 0;
-  estiloColor = "#ffffff";
-  estiloOpacidad = 1;
-  estiloGrosor = 1;
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = fondoColor;
-  ctx.fillRect(0, 0, ANCHO, ALTO);
-  fondoColor = ("#09090b");
-  ctx.save();
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = fondoColor;
-  ctx.fillRect(0, 0, ANCHO, ALTO);
-  ctx.restore();
-  origenX = (350);
-  origenY = (350);
-  for (let v_k = (0); v_k <= (5); v_k++) {
-    estiloOpacidad = ((0.28 + (v_k * 0.12)));
-    estiloColor = ("#c4b5fd");
-    for (let v_i = (0); v_i <= (17); v_i++) {
-      let v_ang = (((v_i * Math.PI) / 9));
-      let v_radio = ((50 + (v_k * 46)));
-      {
-        const _r = ((8 + (v_k * 2)));
-        if (_r > 0) {
-          aplicar();
-          ctx.beginPath();
-          ctx.arc(origenX + ((Math.cos(v_ang) * v_radio)), origenY + ((Math.sin(v_ang) * v_radio)), _r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+function pintar(o){
+  if (o.fondo){ ctx.fillStyle = o.fondo; ctx.fill(); }
+  ctx.strokeStyle = o.borde; ctx.lineWidth = o.grosor; ctx.stroke();
+}
+function dibujar(){
+  ctx.clearRect(0,0,640,360);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,640,360);
+  for (const o of orden){
+    if (!o.visible) continue;
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate(-o.rot * Math.PI / 180);
+    ctx.scale(o.flipV ? -1 : 1, o.flipH ? -1 : 1);
+    ctx.beginPath();
+    if (o.tipo == "circulo") ctx.arc(0,0,o.radio,0,Math.PI*2);
+    else if (o.tipo == "rectangulo" || o.tipo == "cuadrado") ctx.rect(0,0,o.ancho,o.alto);
+    else if (o.tipo == "linea"){ ctx.moveTo(0,0); ctx.lineTo(o.fin_x - o.x, o.fin_y - o.y); }
+    else if (o.tipo == "triangulo"){
+      ctx.moveTo(0, -o.altura/2); ctx.lineTo(-o.base/2, o.altura/2); ctx.lineTo(o.base/2, o.altura/2); ctx.closePath();
+    } else if (o.tipo == "poligono"){
+      const n = Math.max(3, o.lados|0);
+      for (let i = 0; i < n; i++){
+        const a = -Math.PI/2 + i * 2 * Math.PI / n;
+        const px = Math.cos(a) * o.ancho/2, py = Math.sin(a) * o.alto/2;
+        if (i == 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
+      ctx.closePath();
+    } else if (o.tipo == "texto"){
+      ctx.font = "24px sans-serif"; ctx.fillStyle = o.borde; ctx.fillText(o.mensaje, 0, 0);
     }
+    if (o.tipo != "texto") pintar(o);
+    ctx.restore();
   }
-  estiloOpacidad = (1);
-  estiloColor = ("#fafafa");
-  aplicar();
-  ctx.font = (28) + 'px sans-serif';
-  ctx.fillText("mandala", origenX + ((-70)), origenY + (310));
 }
-render(0);
-</script>
-</body>
-</html>
+let v_coordenada_x = 0;
+let v_coordenada_y = 0;
+v_coordenada_x = 80;
+v_coordenada_y = 0;
+if ((v_coordenada_x > 10)) {
+while (((v_coordenada_y < 5)) && __sigue()) {
+v_coordenada_y = (v_coordenada_y + 1);
+}
+crear("cdo", "cuadrado");
+escena["cdo"].x = v_coordenada_x;
+escena["cdo"].y = v_coordenada_y;
+escena["cdo"].ancho = 70;
+if (escena["cdo"].tipo == "cuadrado") escena["cdo"].alto = escena["cdo"].ancho;
+escena["cdo"].fondo = "#34d399";
+escena["cdo"].borde = "#065f46";
+} else {
+crear("otro", "circulo");
+escena["otro"].x = 200;
+escena["otro"].y = 120;
+escena["otro"].radio = 30;
+escena["otro"].fondo = "#f87171";
+}
+dibujar();
+</script></body></html>

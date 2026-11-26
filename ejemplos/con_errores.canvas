@@ -1,20 +1,4 @@
-// Este programa falla a propósito. Cada línea mala es una fase distinta.
-
-lienzo(400, 300);
-fondo(#111111);
-
-entero n = 3;
-entero n = 4;
-entero e = "hola";
-decimal mal = 8 / 0;
-
-circulo(x, 40, 10);
-circulo(500, 40, 10);
-opacidad(2);
-color(123);
-grosor(0);
-
 @
-
-circulo(1, 2);
-texto(20, 40, "esto sí se analiza", 18);
+create circle sol;
+sol.fill_color = #ab;
+title = "not closed
