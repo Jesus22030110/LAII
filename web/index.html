@@ -38,8 +38,8 @@
   }
   h1 { font-size: 18px; margin: 0; font-weight: 650; }
   h1 span { color: var(--muted); font-weight: 450; font-size: 14px; margin-left: 10px; }
-  .tools { display: flex; gap: 8px; align-items: center; }
-  select, button {
+  .tools { display: flex; gap: 10px; align-items: center; }
+  button {
     background: var(--panel);
     color: var(--text);
     border: 1px solid var(--line);
@@ -48,15 +48,53 @@
     font: inherit;
   }
   #compilar {
-    background: #0e7490;
-    border-color: #0e7490;
-    color: white;
-    font-weight: 650;
+    background: #0891b2;
+    border-color: #22d3ee;
+    color: #f0fdff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    padding: 8px 18px;
+    border-radius: 999px;
     cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.15), 0 8px 18px rgba(8, 145, 178, 0.28);
   }
-  #estado { min-width: 7em; font-size: 14px; }
-  #estado.ok { color: var(--ok); }
-  #estado.mal { color: var(--bad); }
+  #compilar:hover { background: #06b6d4; }
+  #compilar:active { transform: translateY(1px); }
+  #compilar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  #estado {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #1c2430;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #estado:not(:empty) { display: inline-flex; }
+  #estado::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgba(147, 160, 181, 0.16);
+  }
+  #estado.ok {
+    color: #bbf7d0;
+    background: rgba(34, 197, 94, 0.12);
+    border-color: rgba(134, 239, 172, 0.38);
+  }
+  #estado.ok::before { box-shadow: 0 0 0 3px rgba(134, 239, 172, 0.16); }
+  #estado.mal {
+    color: #fecdd3;
+    background: rgba(251, 113, 133, 0.12);
+    border-color: rgba(251, 113, 133, 0.42);
+  }
+  #estado.mal::before { box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.16); }
   main {
     min-height: 0;
     display: grid;
@@ -111,7 +149,6 @@
 <header>
   <h1>CanvasScript <span>Lenguajes y Autómatas II</span></h1>
   <div class="tools">
-    <select id="ejemplo" aria-label="Ejemplo"></select>
     <button id="compilar" type="button">Analizar</button>
     <span id="estado"></span>
   </div>
@@ -133,7 +170,6 @@
 const fuente = document.getElementById("fuente");
 const estado = document.getElementById("estado");
 const panel = document.getElementById("panel");
-const select = document.getElementById("ejemplo");
 let actual = "errores";
 let ultimo = null;
 
@@ -183,31 +219,6 @@ document.querySelectorAll(".tabs button").forEach(function (boton) {
     pintar();
   });
 });
-select.addEventListener("change", function () { cargar(select.value); });
-
-function inicio() {
-  fetch("/ejemplos").then(function (r) { return r.json(); }).then(function (lista) {
-    lista.forEach(function (item) {
-      const op = document.createElement("option");
-      op.value = item.archivo;
-      op.textContent = item.titulo;
-      select.appendChild(op);
-    });
-    if (lista.length) cargar(lista[0].archivo);
-  }).catch(function () {
-    estado.textContent = "no se pudo cargar";
-    estado.className = "mal";
-  });
-}
-
-function cargar(archivo) {
-  select.value = archivo;
-  fetch("/ejemplo/" + encodeURIComponent(archivo)).then(function (r) { return r.text(); }).then(function (texto) {
-    fuente.value = texto;
-    compilar();
-  });
-}
-
 function compilar() {
     estado.textContent = "analizando…";
   estado.className = "";
@@ -245,7 +256,6 @@ function pintar() {
   panel.textContent = ultimo[actual] || "";
 }
 
-inicio();
 </script>
 </body>
 </html>
