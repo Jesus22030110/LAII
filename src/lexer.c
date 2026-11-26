@@ -150,18 +150,20 @@ static TipoToken reservada(const char *s) {
         const char *s;
         TipoToken t;
     } k[] = {
-        {"if", TK_SI}, {"else", TK_SINO}, {"while", TK_MIENTRAS}, {"break", TK_BREAK},
-        {"create", TK_CREAR}, {"hide", TK_OCULTAR}, {"move", TK_MOVER},
-        {"rotate", TK_ROTAR}, {"reflect_h", TK_REFLEJAR_H}, {"reflect_v", TK_REFLEJAR_V},
-        {"circle", TK_TIPO}, {"rectangle", TK_TIPO}, {"line", TK_TIPO},
-        {"text", TK_TIPO}, {"triangle", TK_TIPO}, {"polygon", TK_TIPO},
-        {"square", TK_TIPO},
+        {"si", TK_SI}, {"sino", TK_SINO}, {"mientras", TK_MIENTRAS},
+        {"crear", TK_CREAR}, {"ocultar", TK_OCULTAR}, {"mover", TK_MOVER},
+        {"rotar", TK_ROTAR}, {"reflejar_h", TK_REFLEJAR_H}, {"reflejar_v", TK_REFLEJAR_V},
+        {"reflejar_y", TK_REFLEJAR_V},
+        {"circulo", TK_TIPO}, {"rectangulo", TK_TIPO}, {"linea", TK_TIPO},
+        {"texto", TK_TIPO}, {"triangulo", TK_TIPO}, {"poligono", TK_TIPO},
+        {"cuadrado", TK_TIPO},
         {"x", TK_ATRIB}, {"y", TK_ATRIB},
-        {"fill_color", TK_ATRIB}, {"stroke_color", TK_ATRIB},
-        {"stroke_width", TK_ATRIB}, {"radius", TK_ATRIB},
-        {"width", TK_ATRIB}, {"height", TK_ATRIB},
-        {"end_x", TK_ATRIB}, {"end_y", TK_ATRIB},
-        {"message", TK_ATRIB}, {"base", TK_ATRIB}, {"sides", TK_ATRIB},
+        {"color_fondo", TK_ATRIB}, {"color_borde", TK_ATRIB},
+        {"grosor_borde", TK_ATRIB}, {"radio", TK_ATRIB},
+        {"ancho", TK_ATRIB}, {"alto", TK_ATRIB},
+        {"fin_x", TK_ATRIB}, {"fin_y", TK_ATRIB},
+        {"mensaje", TK_ATRIB}, {"base", TK_ATRIB},
+        {"altura", TK_ATRIB}, {"numero_lados", TK_ATRIB},
     };
     for (size_t i = 0; i < sizeof k / sizeof k[0]; i++)
         if (strcmp(s, k[i].s) == 0) return k[i].t;

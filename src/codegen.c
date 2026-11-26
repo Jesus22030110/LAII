@@ -58,16 +58,10 @@ static char *js_var(Arena *a, const char *nombre) {
 }
 
 static const char *campo(const char *attr) {
-    if (!strcmp(attr, "fill_color")) return "fondo";
-    if (!strcmp(attr, "stroke_color")) return "borde";
-    if (!strcmp(attr, "stroke_width")) return "grosor";
-    if (!strcmp(attr, "radius")) return "radio";
-    if (!strcmp(attr, "width")) return "ancho";
-    if (!strcmp(attr, "height")) return "alto";
-    if (!strcmp(attr, "end_x")) return "fin_x";
-    if (!strcmp(attr, "end_y")) return "fin_y";
-    if (!strcmp(attr, "message")) return "mensaje";
-    if (!strcmp(attr, "sides")) return "lados";
+    if (!strcmp(attr, "color_fondo")) return "fondo";
+    if (!strcmp(attr, "color_borde")) return "borde";
+    if (!strcmp(attr, "grosor_borde")) return "grosor";
+    if (!strcmp(attr, "numero_lados")) return "lados";
     return attr;
 }
 
@@ -134,8 +128,8 @@ static void gen_stmt(Gen *g, Nodo *n) {
         break;
     case ND_ATRIB:
         emitf(g, "escena[%s].%s = %s;\n", js_str(g->arena, n->nombre), campo(n->tipo_decl), gen_expr(g, n->a));
-        if (!strcmp(n->tipo_decl, "width"))
-            emitf(g, "if (escena[%s].tipo == \"square\") escena[%s].alto = escena[%s].ancho;\n",
+        if (!strcmp(n->tipo_decl, "ancho"))
+            emitf(g, "if (escena[%s].tipo == \"cuadrado\") escena[%s].alto = escena[%s].ancho;\n",
                   js_str(g->arena, n->nombre), js_str(g->arena, n->nombre), js_str(g->arena, n->nombre));
         break;
     default:
@@ -186,12 +180,12 @@ void generar_html(Resultado *r) {
     buf_add(&r->html, "    ctx.rotate(-o.rot * Math.PI / 180);\n");
     buf_add(&r->html, "    ctx.scale(o.flipV ? -1 : 1, o.flipH ? -1 : 1);\n");
     buf_add(&r->html, "    ctx.beginPath();\n");
-    buf_add(&r->html, "    if (o.tipo == \"circle\") ctx.arc(0,0,o.radio,0,Math.PI*2);\n");
-    buf_add(&r->html, "    else if (o.tipo == \"rectangle\" || o.tipo == \"square\") ctx.rect(0,0,o.ancho,o.alto);\n");
-    buf_add(&r->html, "    else if (o.tipo == \"line\"){ ctx.moveTo(0,0); ctx.lineTo(o.fin_x - o.x, o.fin_y - o.y); }\n");
-    buf_add(&r->html, "    else if (o.tipo == \"triangle\"){\n");
+    buf_add(&r->html, "    if (o.tipo == \"circulo\") ctx.arc(0,0,o.radio,0,Math.PI*2);\n");
+    buf_add(&r->html, "    else if (o.tipo == \"rectangulo\" || o.tipo == \"cuadrado\") ctx.rect(0,0,o.ancho,o.alto);\n");
+    buf_add(&r->html, "    else if (o.tipo == \"linea\"){ ctx.moveTo(0,0); ctx.lineTo(o.fin_x - o.x, o.fin_y - o.y); }\n");
+    buf_add(&r->html, "    else if (o.tipo == \"triangulo\"){\n");
     buf_add(&r->html, "      ctx.moveTo(0, -o.altura/2); ctx.lineTo(-o.base/2, o.altura/2); ctx.lineTo(o.base/2, o.altura/2); ctx.closePath();\n");
-    buf_add(&r->html, "    } else if (o.tipo == \"polygon\"){\n");
+    buf_add(&r->html, "    } else if (o.tipo == \"poligono\"){\n");
     buf_add(&r->html, "      const n = Math.max(3, o.lados|0);\n");
     buf_add(&r->html, "      for (let i = 0; i < n; i++){\n");
     buf_add(&r->html, "        const a = -Math.PI/2 + i * 2 * Math.PI / n;\n");
@@ -199,10 +193,10 @@ void generar_html(Resultado *r) {
     buf_add(&r->html, "        if (i == 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n");
     buf_add(&r->html, "      }\n");
     buf_add(&r->html, "      ctx.closePath();\n");
-    buf_add(&r->html, "    } else if (o.tipo == \"text\"){\n");
+    buf_add(&r->html, "    } else if (o.tipo == \"texto\"){\n");
     buf_add(&r->html, "      ctx.font = \"24px sans-serif\"; ctx.fillStyle = o.borde; ctx.fillText(o.mensaje, 0, 0);\n");
     buf_add(&r->html, "    }\n");
-    buf_add(&r->html, "    if (o.tipo != \"text\") pintar(o);\n");
+    buf_add(&r->html, "    if (o.tipo != \"texto\") pintar(o);\n");
     buf_add(&r->html, "    ctx.restore();\n");
     buf_add(&r->html, "  }\n");
     buf_add(&r->html, "}\n");

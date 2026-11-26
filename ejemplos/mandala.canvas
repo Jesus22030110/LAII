@@ -1,22 +1,22 @@
-// Nested if and while.
+// Si anidado con mientras, como en la gramática.
 
-x_coord = 80;
-y_coord = 0;
+coordenada_x = 80;
+coordenada_y = 0;
 
-if (x_coord > 10) {
-    while (y_coord < 5) {
-        y_coord = y_coord + 1;
+si (coordenada_x > 10) {
+    mientras (coordenada_y < 5) {
+        coordenada_y = coordenada_y + 1;
     }
-    create square box;
-    box.x = x_coord;
-    box.y = y_coord;
-    box.width = 70;
-    box.fill_color = #34d399;
-    box.stroke_color = #065f46;
-} else {
-    create circle other;
-    other.x = 200;
-    other.y = 120;
-    other.radius = 30;
-    other.fill_color = #f87171;
+    crear cuadrado cdo;
+    cdo.x = coordenada_x;
+    cdo.y = coordenada_y;
+    cdo.ancho = 70;
+    cdo.color_fondo = #34d399;
+    cdo.color_borde = #065f46;
+} sino {
+    crear circulo otro;
+    otro.x = 200;
+    otro.y = 120;
+    otro.radio = 30;
+    otro.color_fondo = #f87171;
 }

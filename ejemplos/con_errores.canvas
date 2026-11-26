@@ -1,4 +1,4 @@
 @
-create circle sol;
-sol.fill_color = #ab;
-title = "not closed
+crear circulo sol;
+sol.color_fondo = #ab;
+titulo = "sin cerrar

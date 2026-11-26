@@ -1,30 +1,30 @@
-// Move, rotate and reflect.
+// Mover, rotar y reflejar.
 
-create circle sol;
+crear circulo sol;
 sol.x = 160;
 sol.y = 120;
-sol.radius = 26;
-sol.fill_color = #fbbf24;
+sol.radio = 26;
+sol.color_fondo = #fbbf24;
 
-create rectangle box;
-box.x = 80;
-box.y = 200;
-box.width = 90;
-box.height = 40;
-box.fill_color = #38bdf8;
-rotate box (20);
-reflect_h box;
+crear rectangulo caja;
+caja.x = 80;
+caja.y = 200;
+caja.ancho = 90;
+caja.alto = 40;
+caja.color_fondo = #38bdf8;
+rotar caja (20);
+reflejar_h caja;
 
-create triangle arrow;
-arrow.x = 420;
-arrow.y = 180;
-arrow.base = 70;
-arrow.height = 50;
-arrow.fill_color = #fb7185;
-reflect_v arrow;
+crear triangulo flecha;
+flecha.x = 420;
+flecha.y = 180;
+flecha.base = 70;
+flecha.altura = 50;
+flecha.color_fondo = #fb7185;
+reflejar_v flecha;
 
-steps = 0;
-while (steps < 4) {
-    move sol (160 + steps * 40, 120);
-    steps = steps + 1;
+pasos = 0;
+mientras (pasos < 4) {
+    mover sol (160 + pasos * 40, 120);
+    pasos = pasos + 1;
 }

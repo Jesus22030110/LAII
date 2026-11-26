@@ -33,9 +33,9 @@ static int fase_presente(Resultado *r, const char *fase) {
 
 static void lexico(void) {
     Resultado r;
-    compilar("create circle sol;\nsol.radius = 3.5;\nsol.fill_color = #abc;\nmi-objeto = 10;\n", &r);
-    exigir(tiene(r.texto_tokens.data, "TIPO") && tiene(r.texto_tokens.data, "circle"), "tipo de objeto");
-    exigir(tiene(r.texto_tokens.data, "ATRIBUTO") && tiene(r.texto_tokens.data, "radius"), "atributo");
+    compilar("crear circulo sol;\nsol.radio = 3.5;\nsol.color_fondo = #abc;\nmi-objeto = 10;\n", &r);
+    exigir(tiene(r.texto_tokens.data, "TIPO") && tiene(r.texto_tokens.data, "circulo"), "tipo de objeto");
+    exigir(tiene(r.texto_tokens.data, "ATRIBUTO") && tiene(r.texto_tokens.data, "radio"), "atributo");
     exigir(tiene(r.texto_tokens.data, "3.5"), "decimal");
     exigir(tiene(r.texto_tokens.data, "#aabbcc"), "el color #abc se expande");
     exigir(tiene(r.texto_tokens.data, "mi-objeto"), "el guion entra en el identificador");
@@ -48,7 +48,7 @@ static void lexico(void) {
 
 static void simbolos(void) {
     Resultado r;
-    compilar("coordenada_x = 40;\ncreate square cdo;\ncdo.x = coordenada_x;\n", &r);
+    compilar("coordenada_x = 40;\ncrear cuadrado cdo;\ncdo.x = coordenada_x;\n", &r);
     exigir(r.ok, "un programa válido no tiene errores léxicos");
     exigir(tiene(r.texto_simbolos.data, "coordenada_x") && tiene(r.texto_simbolos.data, "cdo"), "el léxico anota los nombres");
     exigir(r.html.n == 0 && r.texto_ast.n == 0 && r.texto_posfijo.n == 0, "no corre sintaxis, semántica ni lienzo");

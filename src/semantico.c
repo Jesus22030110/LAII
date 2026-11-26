@@ -18,31 +18,31 @@ static void err(Sem *s, Nodo *n, const char *tok, const char *msg) {
 }
 
 static int es_objeto(const char *tipo) {
-    return tipo && (!strcmp(tipo, "circle") || !strcmp(tipo, "rectangle") ||
-                    !strcmp(tipo, "square") || !strcmp(tipo, "line") ||
-                    !strcmp(tipo, "text") || !strcmp(tipo, "triangle") ||
-                    !strcmp(tipo, "polygon"));
+    return tipo && (!strcmp(tipo, "circulo") || !strcmp(tipo, "rectangulo") ||
+                    !strcmp(tipo, "cuadrado") || !strcmp(tipo, "linea") ||
+                    !strcmp(tipo, "texto") || !strcmp(tipo, "triangulo") ||
+                    !strcmp(tipo, "poligono"));
 }
 
 static int atributo_vale(const char *tipo, const char *attr) {
-    if (!strcmp(attr, "x") || !strcmp(attr, "y") || !strcmp(attr, "fill_color") ||
-        !strcmp(attr, "stroke_color") || !strcmp(attr, "stroke_width"))
+    if (!strcmp(attr, "x") || !strcmp(attr, "y") || !strcmp(attr, "color_fondo") ||
+        !strcmp(attr, "color_borde") || !strcmp(attr, "grosor_borde"))
         return 1;
-    if (!strcmp(tipo, "circle")) return !strcmp(attr, "radius");
-    if (!strcmp(tipo, "rectangle") || !strcmp(tipo, "square"))
-        return !strcmp(attr, "width") || !strcmp(attr, "height");
-    if (!strcmp(tipo, "line")) return !strcmp(attr, "end_x") || !strcmp(attr, "end_y");
-    if (!strcmp(tipo, "text"))
-        return !strcmp(attr, "message") || !strcmp(attr, "width") || !strcmp(attr, "height");
-    if (!strcmp(tipo, "triangle")) return !strcmp(attr, "base") || !strcmp(attr, "height");
-    if (!strcmp(tipo, "polygon"))
-        return !strcmp(attr, "sides") || !strcmp(attr, "width") || !strcmp(attr, "height");
+    if (!strcmp(tipo, "circulo")) return !strcmp(attr, "radio");
+    if (!strcmp(tipo, "rectangulo") || !strcmp(tipo, "cuadrado"))
+        return !strcmp(attr, "ancho") || !strcmp(attr, "alto");
+    if (!strcmp(tipo, "linea")) return !strcmp(attr, "fin_x") || !strcmp(attr, "fin_y");
+    if (!strcmp(tipo, "texto"))
+        return !strcmp(attr, "mensaje") || !strcmp(attr, "ancho") || !strcmp(attr, "alto");
+    if (!strcmp(tipo, "triangulo")) return !strcmp(attr, "base") || !strcmp(attr, "altura");
+    if (!strcmp(tipo, "poligono"))
+        return !strcmp(attr, "numero_lados") || !strcmp(attr, "ancho") || !strcmp(attr, "alto");
     return 0;
 }
 
 static const char *tipo_atributo(const char *attr) {
-    if (!strcmp(attr, "message")) return "cadena";
-    if (!strcmp(attr, "fill_color") || !strcmp(attr, "stroke_color")) return "color";
+    if (!strcmp(attr, "mensaje")) return "cadena";
+    if (!strcmp(attr, "color_fondo") || !strcmp(attr, "color_borde")) return "color";
     return "numero";
 }
 
