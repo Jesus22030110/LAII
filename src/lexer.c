@@ -268,6 +268,8 @@ static int operador(Lexer *L, int linea, int col) {
         {'!', '=', TK_NE, "!="},
         {'<', '=', TK_LE, "<="},
         {'>', '=', TK_GE, ">="},
+        {'|', '|', TK_O, "||"},
+        {'&', '&', TK_Y, "&&"},
     };
     for (size_t i = 0; i < sizeof dos / sizeof dos[0]; i++) {
         if (c == dos[i].a && d == dos[i].b) {
@@ -287,6 +289,7 @@ static int operador(Lexer *L, int linea, int col) {
     case '=': t = TK_IGUAL; lex = "="; break;
     case '<': t = TK_LT; lex = "<"; break;
     case '>': t = TK_GT; lex = ">"; break;
+    case '&': t = TK_Y; lex = "&"; break;
     case '(': t = TK_LPAREN; lex = "("; break;
     case ')': t = TK_RPAREN; lex = ")"; break;
     case '{': t = TK_LLLAVE; lex = "{"; break;
@@ -299,6 +302,27 @@ static int operador(Lexer *L, int linea, int col) {
     avanza(L);
     push(L, t, lex, linea, col);
     return 1;
+}
+
+/* Cuántos bytes saltar si aquí empieza un espacio.
+   El ASCII ya se ignora; esto cubre el que se pega del navegador o de Word
+   (nbsp, espacio eme, espacio de ancho cero, BOM). Un codepoint son 2 o 3
+   bytes: si se leen de uno en uno salen varios "símbolo no reconocido".
+   ponytail: U+2028 y U+2029 no bajan de línea; solo el \\n lo hace. */
+static int bytes_blanco(const Lexer *L) {
+    int c0 = ver(L, 0);
+    if (c0 == ' ' || c0 == '\t' || c0 == '\r' || c0 == '\n') return 1;
+    int c1 = ver(L, 1);
+    if (c0 == 0xC2 && (c1 == 0x85 || c1 == 0xA0)) return 2;
+    int c2 = ver(L, 2);
+    if (c0 == 0xE1 && c1 == 0x9A && c2 == 0x80) return 3;
+    if (c0 == 0xE2 && c1 == 0x80 &&
+        ((c2 >= 0x80 && c2 <= 0x8B) || c2 == 0xA8 || c2 == 0xA9 || c2 == 0xAF))
+        return 3;
+    if (c0 == 0xE2 && c1 == 0x81 && (c2 == 0x9F || c2 == 0xA0)) return 3;
+    if (c0 == 0xE3 && c1 == 0x80 && c2 == 0x80) return 3;
+    if (c0 == 0xEF && c1 == 0xBB && c2 == 0xBF) return 3;
+    return 0;
 }
 
 void lexear(Resultado *r, const char *fuente) {
@@ -315,14 +339,12 @@ void lexear(Resultado *r, const char *fuente) {
         (unsigned char)L.src[1] == 0xBB && (unsigned char)L.src[2] == 0xBF)
         L.i = 3;
     while (L.i < L.n) {
-        int c = ver(&L, 0);
-        while (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
-            avanza(&L);
-            c = ver(&L, 0);
-        }
+        int nblanco;
+        while ((nblanco = bytes_blanco(&L)) > 0)
+            while (nblanco--) avanza(&L);
         if (L.i >= L.n) break;
         int linea = L.linea, col = L.col;
-        c = ver(&L, 0);
+        int c = ver(&L, 0);
         if (c == '/' && ver(&L, 1) == '/') {
             while (ver(&L, 0) && ver(&L, 0) != '\n') avanza(&L);
             continue;

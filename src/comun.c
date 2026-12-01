@@ -210,6 +210,7 @@ const char *token_nombre(TipoToken t) {
     case TK_ATRIB: return "ATRIBUTO";
     case TK_IGUAL: case TK_PLUS: case TK_MINUS: case TK_STAR: case TK_SLASH:
     case TK_GT: case TK_LT: case TK_GE: case TK_LE: case TK_EQEQ: case TK_NE:
+    case TK_Y: case TK_O:
         return "OPERADOR";
     case TK_LPAREN: case TK_RPAREN: case TK_LLLAVE: case TK_RLLAVE:
     case TK_PUNTO: case TK_PUNTOCOMA: case TK_COMA:

@@ -116,7 +116,10 @@ static int es_suma(TipoToken t) { return t == TK_PLUS || t == TK_MINUS; }
 static Nodo *termino(Parser *p) { return binaria(p, primario, es_prod); }
 static Nodo *expresion(Parser *p) { return binaria(p, termino, es_suma); }
 
-static Nodo *condicion(Parser *p) {
+static int es_y(TipoToken t) { return t == TK_Y; }
+static int es_o(TipoToken t) { return t == TK_O; }
+
+static Nodo *comparacion(Parser *p) {
     Nodo *iz = expresion(p);
     if (!iz) return NULL;
     Token *op = ver(p);
@@ -133,6 +136,10 @@ static Nodo *condicion(Parser *p) {
     n->b = de;
     return n;
 }
+
+static Nodo *conjuncion(Parser *p) { return binaria(p, comparacion, es_y); }
+
+static Nodo *condicion(Parser *p) { return binaria(p, conjuncion, es_o); }
 
 static Nodo *lista(Parser *p) {
     Nodo *primero = NULL, *ultimo = NULL;

@@ -42,6 +42,10 @@ static void lexico(void) {
     exigir(tiene(r.texto_tokens.data, "q2") && tiene(r.texto_tokens.data, "q11"), "el volcado nombra los autómatas");
     exigir(fase_presente(&r, "léxico") == 0, "el fragmento léxico no debería fallar");
     resultado_free(&r);
+
+    compilar("crear circulo sol;\xc2\xa0\nsol.x =\xe2\x80\x83 10;\nsol.radio = 20;\xe2\x80\x8b\n", &r);
+    exigir(r.ok, "un espacio unicode no es un error");
+    resultado_free(&r);
 }
 
 static void simbolos(void) {
@@ -56,6 +60,11 @@ static void simbolos(void) {
     exigir(r.ok, "mostrar vuelve a mostrar la figura");
     exigir(tiene(r.html.data, "visible = false") && tiene(r.html.data, "visible = true"), "el lienzo oculta y muestra");
     exigir(tiene(r.texto_simbolos.data, "visible"), "la tabla queda visible");
+    resultado_free(&r);
+
+    compilar("paso = 12;\ncrear cuadrado cdo;\nsi (paso / 2 == 6 || paso / 2 == 5 && paso > 0 & paso < 20) {\nocultar cdo;\n}\n", &r);
+    exigir(r.ok, "||, && y & unen comparaciones");
+    exigir(tiene(r.html.data, "||") && tiene(r.html.data, "&&") && tiene(r.html.data, " & "), "el lienzo une las comparaciones");
     resultado_free(&r);
 }
 
