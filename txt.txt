@@ -1,0 +1,6 @@
+coordenada_x = 80;
+crear circulo sol;
+sol.x = coordenada_x;
+sol.radio = 30;
+sol.color_fondo = #3b82f6;
+sol.mensaje = "hola";

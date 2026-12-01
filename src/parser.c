@@ -282,6 +282,7 @@ static Nodo *sentencia(Parser *p) {
     case TK_MIENTRAS: return mientras(p);
     case TK_CREAR: return crear(p);
     case TK_OCULTAR: return accion_id(p, ND_OCULTAR);
+    case TK_MOSTRAR: return accion_id(p, ND_MOSTRAR);
     case TK_REFLEJAR_H:
     case TK_REFLEJAR_V: return accion_id(p, ND_REFLEJAR);
     case TK_MOVER: return mover(p);
@@ -336,6 +337,7 @@ static void uno(Buf *b, Nodo *n, int nivel) {
         return;
     case ND_CREAR: buf_fmt(b, "Crear %s %s\n", n->tipo_decl, n->nombre); return;
     case ND_OCULTAR: buf_fmt(b, "Ocultar %s\n", n->nombre); return;
+    case ND_MOSTRAR: buf_fmt(b, "Mostrar %s\n", n->nombre); return;
     case ND_MOVER: buf_fmt(b, "Mover %s\n", n->nombre); uno(b, n->a, nivel + 1); uno(b, n->b, nivel + 1); return;
     case ND_ROTAR: buf_fmt(b, "Rotar %s\n", n->nombre); uno(b, n->a, nivel + 1); return;
     case ND_REFLEJAR: buf_fmt(b, "Reflejar %s %s\n", n->tipo_decl, n->nombre); return;

@@ -203,7 +203,7 @@ const char *token_nombre(TipoToken t) {
     case TK_COLOR: return "COLOR";
     case TK_CADENA: return "CADENA";
     case TK_SI: case TK_SINO: case TK_MIENTRAS: case TK_BREAK:
-    case TK_CREAR: case TK_OCULTAR: case TK_MOVER: case TK_ROTAR:
+    case TK_CREAR: case TK_OCULTAR: case TK_MOSTRAR: case TK_MOVER: case TK_ROTAR:
     case TK_REFLEJAR_H: case TK_REFLEJAR_V:
         return "RESERVADA";
     case TK_TIPO: return "TIPO";

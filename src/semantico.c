@@ -26,7 +26,7 @@ static int es_objeto(const char *tipo) {
 
 static int atributo_vale(const char *tipo, const char *attr) {
     if (!strcmp(attr, "x") || !strcmp(attr, "y") || !strcmp(attr, "color_fondo") ||
-        !strcmp(attr, "color_borde") || !strcmp(attr, "grosor_borde"))
+        !strcmp(attr, "color_borde") || !strcmp(attr, "grosor_borde") || !strcmp(attr, "mensaje"))
         return 1;
     if (!strcmp(tipo, "circulo")) return !strcmp(attr, "radio");
     if (!strcmp(tipo, "rectangulo") || !strcmp(tipo, "cuadrado"))
@@ -143,6 +143,11 @@ static void visitar(Sem *s, Nodo *n) {
         case ND_OCULTAR: {
             Simbolo *sim = objeto(s, n, n->nombre);
             if (sim) snprintf(sim->valor, sizeof sim->valor, "oculto");
+            break;
+        }
+        case ND_MOSTRAR: {
+            Simbolo *sim = objeto(s, n, n->nombre);
+            if (sim) snprintf(sim->valor, sizeof sim->valor, "visible");
             break;
         }
         case ND_MOVER:

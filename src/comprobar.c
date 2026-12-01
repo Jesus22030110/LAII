@@ -41,17 +41,32 @@ static void lexico(void) {
     exigir(tiene(r.texto_tokens.data, "mi-objeto"), "el guion entra en el identificador");
     exigir(tiene(r.texto_tokens.data, "q2") && tiene(r.texto_tokens.data, "q11"), "el volcado nombra los autómatas");
     exigir(fase_presente(&r, "léxico") == 0, "el fragmento léxico no debería fallar");
-    exigir(r.ok && r.html.n == 0, "el léxico correcto no abre el lienzo");
-    exigir(!fase_presente(&r, "sintaxis") && !fase_presente(&r, "semántico"), "no hay fases posteriores");
     resultado_free(&r);
 }
 
 static void simbolos(void) {
     Resultado r;
     compilar("coordenada_x = 40;\ncrear cuadrado cdo;\ncdo.x = coordenada_x;\n", &r);
-    exigir(r.ok, "un programa válido no tiene errores léxicos");
-    exigir(tiene(r.texto_simbolos.data, "coordenada_x") && tiene(r.texto_simbolos.data, "cdo"), "el léxico anota los nombres");
-    exigir(r.html.n == 0 && r.texto_ast.n == 0 && r.texto_posfijo.n == 0, "no corre sintaxis, semántica ni lienzo");
+    exigir(r.ok, "el programa de coordenadas compila");
+    exigir(tiene(r.texto_simbolos.data, "coordenada_x") && tiene(r.texto_simbolos.data, "cdo"), "tabla con variables y objeto");
+    exigir(r.html.n > 0 && r.texto_ast.n > 0, "hay AST y lienzo HTML");
+    resultado_free(&r);
+
+    compilar("crear circulo sol;\nocultar sol;\nmostrar sol;\n", &r);
+    exigir(r.ok, "mostrar vuelve a mostrar la figura");
+    exigir(tiene(r.html.data, "visible = false") && tiene(r.html.data, "visible = true"), "el lienzo oculta y muestra");
+    exigir(tiene(r.texto_simbolos.data, "visible"), "la tabla queda visible");
+    resultado_free(&r);
+}
+
+static void programa_txt(void) {
+    char *fuente = leer("txt.txt");
+    Resultado r;
+    compilar(fuente, &r);
+    free(fuente);
+    exigir(r.ok, "txt.txt compila sin errores");
+    exigir(r.html.n > 0 && tiene(r.html.data, "canvas"), "txt.txt genera lienzo");
+    exigir(tiene(r.texto_tokens.data, "hola"), "cadena hola en léxico");
     resultado_free(&r);
 }
 
@@ -99,6 +114,7 @@ static void errores(void) {
 int main(void) {
     lexico();
     simbolos();
+    programa_txt();
     ejemplos();
     errores();
     if (fallos) {

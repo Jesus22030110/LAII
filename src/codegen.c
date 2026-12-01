@@ -112,6 +112,9 @@ static void gen_stmt(Gen *g, Nodo *n) {
     case ND_OCULTAR:
         emitf(g, "escena[%s].visible = false;\n", js_str(g->arena, n->nombre));
         break;
+    case ND_MOSTRAR:
+        emitf(g, "escena[%s].visible = true;\n", js_str(g->arena, n->nombre));
+        break;
     case ND_MOVER:
         emitf(g, "escena[%s].x = %s;\n", js_str(g->arena, n->nombre), gen_expr(g, n->a));
         emitf(g, "escena[%s].y = %s;\n", js_str(g->arena, n->nombre), gen_expr(g, n->b));

@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #define PUERTO 8765
@@ -112,6 +113,17 @@ static char *json_fuente(const char *body) {
     return s;
 }
 
+static void servir_archivo(int fd, const char *ruta, const char *tipo) {
+    struct stat st;
+    char *datos = leer_archivo(ruta);
+    if (!datos || stat(ruta, &st) != 0) {
+        responder(fd, 404, "text/plain", "no", 2);
+        free(datos);
+    } else {
+        responder(fd, 200, tipo, datos, (size_t)st.st_size);
+        free(datos);
+    }
+}
 static int nombre_ejemplo(const char *nombre) {
     if (!nombre || strstr(nombre, "..") || strchr(nombre, '/') || strchr(nombre, '\\')) return 0;
     size_t n = strlen(nombre);
@@ -131,6 +143,8 @@ static void atender(int fd) {
     char metodo[8] = {0};
     char ruta[256] = {0};
     sscanf(req.data, "%7s %255s", metodo, ruta);
+    char *consulta = strchr(ruta, '?');
+    if (consulta) *consulta = 0;
     long largo = 0;
     char *cl = strstr(req.data, "Content-Length:");
     if (!cl) cl = strstr(req.data, "content-length:");
@@ -151,7 +165,13 @@ static void atender(int fd) {
         if (n <= 0) break;
         buf_addn(&cuerpo, tmp, (size_t)n);
     }
-    if (strcmp(metodo, "GET") == 0 && (strcmp(ruta, "/") == 0 || strcmp(ruta, "/index.html") == 0)) {
+    if (strcmp(metodo, "GET") == 0 && strcmp(ruta, "/avances.pdf") == 0) {
+        servir_archivo(fd, "web/avances.pdf", "application/pdf");
+    } else if (strcmp(metodo, "GET") == 0 && strcmp(ruta, "/ayuda.pdf") == 0) {
+        servir_archivo(fd, "web/ayuda.pdf", "application/pdf");
+    } else if (strcmp(metodo, "GET") == 0 && strcmp(ruta, "/equipo.jpg") == 0) {
+        servir_archivo(fd, "web/equipo.jpg", "image/jpeg");
+    } else if (strcmp(metodo, "GET") == 0 && (strcmp(ruta, "/") == 0 || strcmp(ruta, "/index.html") == 0)) {
         char *html = leer_archivo("web/index.html");
         if (!html) responder(fd, 404, "text/plain", "no esta web/index.html", 21);
         else {

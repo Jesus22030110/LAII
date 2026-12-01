@@ -2,8 +2,8 @@ CC = cc
 CFLAGS = -std=c11 -Wall -Wextra -Isrc
 LDFLAGS = -lm
 
-SRC = src/comun.c src/lexer.c src/parser.c src/simbolos.c src/intermedio.c \
-      src/semantico.c src/codegen.c src/compilador.c
+SRC = src/comun.c src/lexer.c src/simbolos.c src/parser.c src/semantico.c \
+      src/intermedio.c src/codegen.c src/compilador.c
 
 .PHONY: all check clean
 

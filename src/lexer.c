@@ -104,12 +104,6 @@ static int clase_num(int c) {
     return -1;
 }
 
-static int clase_cad(int c) {
-    if (c == '"') return 1;
-    if (c == 0) return -1;
-    return 0;
-}
-
 /* L D _ - */
 static const int id_delta[] = {
     2, 1, 2, 1,
@@ -135,23 +129,13 @@ static const int num_delta[] = {
 };
 static const int num_F[] = {4, 7, 9, 11};
 
-/* O " */
-static const int cad_delta[] = {
-    2, 1,
-    3, 4,
-    2, 2,
-    3, 4,
-    2, 2,
-};
-static const int cad_F[] = {4};
-
 static TipoToken reservada(const char *s) {
     static const struct {
         const char *s;
         TipoToken t;
     } k[] = {
         {"si", TK_SI}, {"sino", TK_SINO}, {"mientras", TK_MIENTRAS},
-        {"crear", TK_CREAR}, {"ocultar", TK_OCULTAR}, {"mover", TK_MOVER},
+        {"crear", TK_CREAR}, {"ocultar", TK_OCULTAR}, {"mostrar", TK_MOSTRAR}, {"mover", TK_MOVER},
         {"rotar", TK_ROTAR}, {"reflejar_h", TK_REFLEJAR_H}, {"reflejar_v", TK_REFLEJAR_V},
         {"reflejar_y", TK_REFLEJAR_V},
         {"circulo", TK_TIPO}, {"rectangulo", TK_TIPO}, {"linea", TK_TIPO},
@@ -236,23 +220,40 @@ static void numero(Lexer *L, int linea, int col) {
 }
 
 static void cadena(Lexer *L, int linea, int col) {
-    int n = caminar(L, cad_delta, 2, clase_cad, cad_F, 1, 2);
-    if (n < 2) {
-        while (ver(L, 0) && ver(L, 0) != '\n' && ver(L, 0) != '"') avanza(L);
-        if (ver(L, 0) == '"') avanza(L);
-        else if (ver(L, 0) == '\n') avanza(L);
-        error_agregar(L->err, "léxico", linea, col, "\"", "cadena sin cerrar");
+    int abre = ver(L, 0);
+    if (abre != '"' && abre != '\xe2') {
+        error_agregar(L->err, "léxico", linea, col, "\"", "se esperaba comilla de apertura");
         return;
     }
-    char tmp[512];
-    tomar(L, n, tmp, sizeof tmp);
-    size_t len = strlen(tmp);
-    if (len >= 2 && tmp[0] == '"' && tmp[len - 1] == '"') {
-        tmp[len - 1] = 0;
-        push(L, TK_CADENA, tmp + 1, linea, col);
+    if (abre == '\xe2') {
+        /* comillas tipográficas UTF-8 “ ” */
+        avanza(L);
+        avanza(L);
+        avanza(L);
     } else {
-        push(L, TK_CADENA, tmp, linea, col);
+        avanza(L);
     }
+    char tmp[512];
+    int k = 0;
+    while (ver(L, 0) && ver(L, 0) != '\n' && ver(L, 0) != '"' && ver(L, 0) != '\xe2') {
+        if (k + 1 < (int)sizeof tmp)
+            tmp[k++] = (char)avanza(L);
+        else
+            avanza(L);
+    }
+    if (ver(L, 0) == '"') {
+        avanza(L);
+    } else if (ver(L, 0) == '\xe2') {
+        avanza(L);
+        avanza(L);
+        avanza(L);
+    } else {
+        tmp[k] = 0;
+        error_agregar(L->err, "léxico", linea, col, tmp, "cadena sin cerrar");
+        return;
+    }
+    tmp[k] = 0;
+    push(L, TK_CADENA, tmp, linea, col);
 }
 
 static int operador(Lexer *L, int linea, int col) {
@@ -350,7 +351,7 @@ void lexear(Resultado *r, const char *fuente) {
             numero(&L, linea, col);
             continue;
         }
-        if (c == '"') {
+        if (c == '"' || (c == '\xe2' && (unsigned char)ver(&L, 1) == 0x80)) {
             cadena(&L, linea, col);
             continue;
         }

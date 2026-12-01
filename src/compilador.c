@@ -1,13 +1,29 @@
 #include "fases.h"
 #include "simbolos.h"
 
-/* Esta entrega se queda en el léxico: autómatas, tokens y pila de errores.
-   El parser, la semántica y el lienzo no corren. */
-
 void compilar(const char *fuente, Resultado *r) {
     resultado_init(r);
-    lexear(r, fuente ? fuente : "");
+    const char *src = fuente ? fuente : "";
+    lexear(r, src);
     volcar_tokens(r);
-    tabla_volcar(&r->tabla, &r->texto_simbolos);
-    r->ok = r->errores.n == 0;
+    if (r->errores.n) {
+        tabla_volcar(&r->tabla, &r->texto_simbolos);
+        r->ok = 0;
+        return;
+    }
+    parsear(r);
+    volcar_ast(r);
+    if (r->errores.n) {
+        tabla_volcar(&r->tabla, &r->texto_simbolos);
+        r->ok = 0;
+        return;
+    }
+    analizar(r);
+    informe(r);
+    if (r->errores.n) {
+        r->ok = 0;
+        return;
+    }
+    generar_html(r);
+    r->ok = r->errores.n == 0 && r->html.n > 0;
 }

@@ -23,10 +23,43 @@
     color: var(--text);
     font: 15px/1.45 ui-sans-serif, system-ui, sans-serif;
   }
-  body {
+  #app {
     display: grid;
-    grid-template-rows: auto minmax(120px, 1fr) 8px var(--abajo, 280px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     height: 100vh;
+  }
+  #consola {
+    display: grid;
+    grid-template-rows: auto minmax(96px, 26vh);
+    min-height: 0;
+    border-top: 1px solid var(--line);
+    background: #0b0d12;
+  }
+  #consola[hidden] { display: none; }
+  #consola .barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px 6px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--bad);
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #cerrar-consola {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  #errores { min-height: 0; color: #fecdd3; }
+  #cuerpo {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr);
   }
   header {
     display: flex;
@@ -38,7 +71,194 @@
   }
   h1 { font-size: 18px; margin: 0; font-weight: 650; }
   h1 span { color: var(--muted); font-weight: 450; font-size: 14px; margin-left: 10px; }
-  .tools { display: flex; gap: 10px; align-items: center; }
+  .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  button.sec {
+    background: transparent;
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button.sec:hover { border-color: var(--accent); color: var(--accent); }
+  #velo, #velo-guardar {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 12, 0.72);
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    z-index: 20;
+  }
+  #velo[hidden], #velo-guardar[hidden] { display: none; }
+  #dialogo {
+    width: min(680px, 100%);
+    max-height: min(82vh, 760px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: #171b22;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+  #dialogo header, #caja-avances header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  #dialogo h2 { margin: 0; font-size: 18px; font-weight: 650; }
+  #dlg-cuerpo { overflow: auto; padding: 18px; min-height: 0; }
+  #dialogo .pie, #caja-avances .pie, #caja-guardar .pie {
+    padding: 10px 16px 12px;
+    text-align: right;
+    border-top: 1px solid var(--line);
+  }
+  #caja-guardar {
+    width: min(420px, 100%);
+    background: #171b22;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  }
+  #caja-guardar h2 { margin: 0; padding: 16px 16px 0; font-size: 18px; }
+  #caja-guardar p { margin: 8px 16px 0; color: var(--muted); font-size: 14px; }
+  #nombre-guardar {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 14px 16px 0;
+    background: #0b0d12;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font: inherit;
+  }
+  #caja-guardar .pie { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .ficha {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .marca {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    background: #1d4ed8;
+    color: white;
+    font-weight: 700;
+  }
+  .ficha strong { display: block; font-size: 16px; }
+  .ficha span { display: block; color: var(--muted); font-size: 14px; }
+  .datos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .datos div {
+    background: #12161d;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .datos dt { color: var(--muted); font-size: 12px; }
+  .datos dd { margin: 2px 0 0; font-weight: 650; }
+  table.equipo { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.equipo th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+    padding: 0 8px 8px;
+  }
+  table.equipo td { padding: 8px; border-top: 1px solid var(--line); }
+  table.equipo td:first-child { font-variant-numeric: tabular-nums; color: var(--accent); width: 7.5em; }
+  .retrato {
+    margin: 16px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b0d12;
+  }
+  .retrato img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .retrato figcaption {
+    padding: 8px 12px 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .lead { margin: 0 0 14px; color: #d5deea; }
+  .fases { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fases li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    align-items: start;
+    background: #12161d;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .fases b { display: block; }
+  .fases span { color: var(--muted); font-size: 14px; }
+  .num {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #1d4ed8;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .pantalla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .pantalla div {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    background: #12161d;
+  }
+  .pantalla b { display: block; margin-bottom: 4px; }
+  .pantalla span { color: var(--muted); font-size: 14px; }
+  #velo-avances {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 12, 0.78);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    z-index: 25;
+  }
+  #velo-avances[hidden] { display: none; }
+  #caja-avances {
+    width: min(920px, 96vw);
+    height: min(78vh, 720px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: #171b22;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+  #caja-avances header {
+    font-weight: 650;
+    font-size: 16px;
+  }
+  #caja-avances iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+  #textos { display: none; }
   button {
     background: var(--panel);
     color: var(--text);
@@ -47,7 +267,7 @@
     padding: 8px 12px;
     font: inherit;
   }
-  #compilar {
+  #compilar, #entrar {
     background: #0891b2;
     border-color: #22d3ee;
     color: #f0fdff;
@@ -58,9 +278,9 @@
     cursor: pointer;
     box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.15), 0 8px 18px rgba(8, 145, 178, 0.28);
   }
-  #compilar:hover { background: #06b6d4; }
-  #compilar:active { transform: translateY(1px); }
-  #compilar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  #compilar:hover, #entrar:hover { background: #06b6d4; }
+  #compilar:active, #entrar:active { transform: translateY(1px); }
+  #compilar:focus-visible, #entrar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   #estado {
     display: none;
     align-items: center;
@@ -95,22 +315,72 @@
     border-color: rgba(251, 113, 133, 0.42);
   }
   #estado.mal::before { box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.16); }
-  main {
-    min-height: 0;
+  textarea, #lienzo, #editor { width: 100%; height: 100%; border: 0; min-height: 0; }
+  #lienzo, #editor { background: #0b0d12; }
+  #editor {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-width: 0;
   }
-  textarea, #lienzo { width: 100%; height: 100%; border: 0; background: #0b0d12; min-height: 0; }
-  #lienzo { border-left: 1px solid var(--line); }
-  textarea {
+  #codigo {
+    position: relative;
+    min-width: 0;
+    height: 100%;
+    background: #0b0d12;
+  }
+  #pintura {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    pointer-events: none;
+    white-space: pre;
     color: var(--text);
-    padding: 16px;
-    resize: none;
-    border-right: 1px solid var(--line);
+    background: transparent;
+  }
+  #pintura, textarea {
+    padding: 16px 16px 16px 8px;
+    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    tab-size: 4;
+  }
+  #pintura .kw { color: #d8b4fe; }
+  #pintura .tipo { color: #67e8f9; }
+  #pintura .atr { color: #86efac; }
+  #pintura .id { color: #e7ecf3; }
+  #pintura span { display: inline; }
+  #pintura .lit { color: #fbbf24; }
+  #pintura .col { color: #fb923c; }
+  #pintura .str { color: #f9a8d4; }
+  #pintura .op { color: #cbd5e1; }
+  #pintura .del { color: #94a3b8; }
+  #pintura .mal {
+    color: #fecdd3;
+    background: rgba(251, 113, 133, 0.28);
+    box-shadow: inset 0 -2px 0 #fb7185;
+  }
+  #numeros {
+    margin: 0;
+    padding: 16px 10px 16px 14px;
+    overflow: hidden;
+    text-align: right;
+    color: #66758a;
+    user-select: none;
     font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
+  textarea {
+    position: relative;
+    color: var(--text);
+    caret-color: var(--text);
+    background: transparent;
+    resize: none;
+  }
+  textarea.coloreado {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+  #app.soltando #editor { box-shadow: inset 0 0 0 2px var(--accent); }
   #corte {
-    cursor: row-resize;
+    cursor: col-resize;
     background: #243044;
     touch-action: none;
   }
@@ -120,14 +390,25 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
+    min-width: 0;
+    background: var(--bg);
   }
-  .tabs { display: flex; gap: 4px; padding: 8px 12px 0; flex-wrap: wrap; }
+  .vista {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    min-width: 0;
+  }
+  #panel[hidden], #lienzo[hidden] { display: none; }
+  .tabs { display: flex; gap: 2px; padding: 8px 10px 0; flex-wrap: nowrap; overflow-x: auto; }
   .tabs button {
     background: transparent;
     color: var(--muted);
     border: 0;
     border-bottom: 2px solid transparent;
     border-radius: 0;
+    padding: 8px 10px;
+    white-space: nowrap;
     font-weight: 650;
     cursor: pointer;
   }
@@ -142,49 +423,299 @@
   }
   @media (max-width: 860px) {
     header { flex-direction: column; align-items: stretch; }
+    .datos, .pantalla { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
+<div id="app">
 <header>
   <h1>CanvasScript <span>Lenguajes y Autómatas II</span></h1>
   <div class="tools">
+    <button class="sec" id="cargar" type="button">Cargar</button>
+    <button class="sec" id="guardar" type="button">Guardar</button>
+    <button class="sec" type="button" data-abre="info">Info</button>
+    <button class="sec" type="button" data-abre="about">About</button>
+    <button class="sec" id="ayuda" type="button">Ayuda</button>
+    <button class="sec" id="avances" type="button">Avances</button>
     <button id="compilar" type="button">Analizar</button>
     <span id="estado"></span>
   </div>
 </header>
-<main>
-  <textarea id="fuente" spellcheck="false" aria-label="Programa"></textarea>
-  <div id="lienzo" aria-label="Dibujo"></div>
-</main>
-<div id="corte" role="separator" aria-orientation="horizontal" aria-label="Tamaño del panel"></div>
-<section>
-  <div class="tabs">
-    <button type="button" data-tab="errores" class="activo">Pila de errores</button>
-    <button type="button" data-tab="tokens">Léxico</button>
-    <button type="button" data-tab="simbolos">Tabla de símbolos</button>
+<div id="cuerpo">
+  <div id="editor">
+    <pre id="numeros" aria-hidden="true">1</pre>
+    <div id="codigo">
+      <pre id="pintura" aria-hidden="true"></pre>
+      <textarea id="fuente" spellcheck="false" wrap="off" aria-label="Programa"></textarea>
+    </div>
   </div>
-  <pre id="panel"></pre>
-</section>
+  <div id="corte" role="separator" aria-orientation="vertical" aria-label="Ancho del panel"></div>
+  <section>
+    <div class="tabs">
+      <button type="button" data-tab="dibujo" class="activo">Dibujo</button>
+      <button type="button" data-tab="tokens">Léxico</button>
+      <button type="button" data-tab="simbolos">Tabla de símbolos</button>
+    </div>
+    <div class="vista">
+      <pre id="panel" hidden></pre>
+      <div id="lienzo" aria-label="Dibujo"></div>
+    </div>
+  </section>
+</div>
+<div id="consola" hidden>
+  <div class="barra">
+    <span>Pila de errores</span>
+    <button id="cerrar-consola" type="button" aria-label="Cerrar pila de errores">×</button>
+  </div>
+  <pre id="errores"></pre>
+</div>
+</div>
+<input id="archivo" type="file" accept=".txt,.canvas,text/plain" hidden>
+<div id="velo-guardar" hidden>
+  <form id="caja-guardar" role="dialog" aria-modal="true" aria-labelledby="guardar-titulo">
+    <h2 id="guardar-titulo">Guardar</h2>
+    <p>Se descarga el código y, si ya hay dibujo, la imagen.</p>
+    <input id="nombre-guardar" type="text" autocomplete="off" aria-label="Nombre del archivo" required>
+    <div class="pie">
+      <button class="sec" id="guardar-cancelar" type="button">Cancelar</button>
+      <button id="guardar-ok" type="submit">Guardar</button>
+    </div>
+  </form>
+</div>
+<div id="velo" hidden>
+  <div id="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-titulo">
+    <header><h2 id="dlg-titulo"></h2></header>
+    <div id="dlg-cuerpo"></div>
+    <div class="pie"><button class="sec" id="dlg-cerrar" type="button">Cerrar</button></div>
+  </div>
+</div>
+<div id="velo-avances" hidden>
+  <div id="caja-avances" role="dialog" aria-modal="true" aria-labelledby="pdf-titulo">
+    <header id="pdf-titulo">Documento</header>
+    <iframe id="marco-avances" title="Documento PDF" src="about:blank"></iframe>
+    <div class="pie"><button class="sec" id="avances-cerrar" type="button">Cerrar</button></div>
+  </div>
+</div>
+<div id="textos">
+  <div id="txt-info">
+    <div class="ficha">
+      <div class="marca">ITC</div>
+      <div>
+        <strong>Instituto Tecnológico de Celaya</strong>
+        <span>Tecnológico Nacional de México</span>
+        <span>Ingeniería en Sistemas Computacionales</span>
+      </div>
+    </div>
+    <figure class="retrato">
+      <img src="/equipo.jpg" alt="Equipo 4">
+      <figcaption>Equipo 4</figcaption>
+    </figure>
+    <dl class="datos">
+      <div><dt>Materia</dt><dd>Lenguajes y Autómatas II</dd></div>
+      <div><dt>Grupo</dt><dd>LAII-A</dd></div>
+      <div><dt>Docente</dt><dd>ISC. Ricardo González González</dd></div>
+      <div><dt>Equipo</dt><dd>4</dd></div>
+    </dl>
+    <table class="equipo">
+      <thead><tr><th>Control</th><th>Integrante</th></tr></thead>
+      <tbody>
+        <tr><td>22031275</td><td>Mancera García Maximiliano</td></tr>
+        <tr><td>20030900</td><td>Martínez Bernardino Angel Adrián</td></tr>
+        <tr><td>22030110</td><td>Ramírez Sillero Jesús Manuel</td></tr>
+        <tr><td>23030613</td><td>Rivera Torres Juan Angel</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="txt-about">
+    <p class="lead">CanvasScript es el lenguaje de dibujo del Equipo 4. Analizar recorre el programa y, si no hay errores, dibuja en el lienzo.</p>
+    <ol class="fases">
+      <li><span class="num">1</span><div><b>Léxico</b><span>Parte el texto en tokens con tres autómatas.</span></div></li>
+      <li><span class="num">2</span><div><b>Sintaxis</b><span>Comprueba que las instrucciones tengan la forma del lenguaje.</span></div></li>
+      <li><span class="num">3</span><div><b>Semántica</b><span>Revisa declaraciones, tipos y atributos.</span></div></li>
+      <li><span class="num">4</span><div><b>Intermedio</b><span>Escribe las expresiones en posfijo.</span></div></li>
+      <li><span class="num">5</span><div><b>Dibujo</b><span>Genera el lienzo HTML con las figuras.</span></div></li>
+    </ol>
+    <div class="pantalla">
+      <div><b>Izquierda</b><span>El programa, con el número de cada línea.</span></div>
+      <div><b>Derecha</b><span>Dibujo, léxico y tabla de símbolos. La pila de errores se abre abajo.</span></div>
+    </div>
+  </div>
+</div>
 <script>
 const fuente = document.getElementById("fuente");
+const numeros = document.getElementById("numeros");
+function numerar() {
+  const n = fuente.value.split("\n").length || 1;
+  let lineas = "";
+  for (let i = 1; i <= n; i++) lineas += i + "\n";
+  numeros.textContent = lineas;
+  numeros.scrollTop = fuente.scrollTop;
+}
 const estado = document.getElementById("estado");
 const panel = document.getElementById("panel");
-let actual = "errores";
+const lienzo = document.getElementById("lienzo");
+const archivo = document.getElementById("archivo");
+const titulos = { info: "Información técnica", about: "About" };
+let actual = "dibujo";
 let ultimo = null;
+let nombreArchivo = "programa.txt";
+
+function abrir(cual) {
+  document.getElementById("dlg-titulo").textContent = titulos[cual];
+  document.getElementById("dlg-cuerpo").innerHTML = document.getElementById("txt-" + cual).innerHTML;
+  document.getElementById("velo").hidden = false;
+}
+function cerrar() {
+  document.getElementById("velo").hidden = true;
+}
+function pedirArchivo() { archivo.click(); }
+function nombreLimpio(texto) {
+  let n = String(texto || "").trim().replace(/[\\/:*?"<>|]/g, "");
+  n = n.replace(/\.(txt|jpg|jpeg|canvas)$/i, "");
+  return n || "programa";
+}
+function bajar(blob, nombre) {
+  const a = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+}
+function jpgDe(dataUrl) {
+  const bin = atob(dataUrl.split(",")[1]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: "image/jpeg" });
+}
+function canvasDelDibujo() {
+  const marcos = [lienzo.querySelector("iframe"), document.getElementById("foto")];
+  for (let i = 0; i < marcos.length; i++) {
+    const doc = marcos[i] && marcos[i].contentDocument;
+    const canvas = doc && doc.getElementById("lienzo");
+    if (canvas && canvas.width) return canvas;
+  }
+  return null;
+}
+function guardarJpg(nombre) {
+  try {
+    const canvas = canvasDelDibujo();
+    if (!canvas || !ultimo || !ultimo.ok) return;
+    bajar(jpgDe(canvas.toDataURL("image/jpeg", 0.92)), nombre + ".jpg");
+  } catch (e) {}
+}
+function abrirGuardar() {
+  const campo = document.getElementById("nombre-guardar");
+  campo.value = nombreArchivo.replace(/\.(txt|jpg|jpeg|canvas)$/i, "");
+  document.getElementById("velo-guardar").hidden = false;
+  campo.focus();
+  campo.select();
+}
+function cerrarGuardar() {
+  document.getElementById("velo-guardar").hidden = true;
+}
+document.getElementById("guardar").addEventListener("click", abrirGuardar);
+document.getElementById("guardar-cancelar").addEventListener("click", cerrarGuardar);
+document.getElementById("velo-guardar").addEventListener("click", function (ev) {
+  if (ev.target.id === "velo-guardar") cerrarGuardar();
+});
+document.getElementById("caja-guardar").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  const nombre = nombreLimpio(document.getElementById("nombre-guardar").value);
+  nombreArchivo = nombre + ".txt";
+  const codigo = new Blob([fuente.value], { type: "text/plain;charset=utf-8" });
+  cerrarGuardar();
+  bajar(codigo, nombre + ".txt");
+  guardarJpg(nombre);
+});
+function abrirPdf(titulo, ruta) {
+  document.getElementById("pdf-titulo").textContent = titulo;
+  document.getElementById("marco-avances").src = ruta + "?v=" + Date.now();
+  document.getElementById("velo-avances").hidden = false;
+}
+function cerrarPdf() {
+  document.getElementById("velo-avances").hidden = true;
+  document.getElementById("marco-avances").src = "about:blank";
+}
+
+document.getElementById("cargar").addEventListener("click", pedirArchivo);
+document.getElementById("avances").addEventListener("click", function () {
+  abrirPdf("Avances — Documentación de CanvasScript", "/avances.pdf");
+});
+document.getElementById("ayuda").addEventListener("click", function () {
+  abrirPdf("Ayuda — Manual de uso", "/ayuda.pdf");
+});
+document.getElementById("avances-cerrar").addEventListener("click", cerrarPdf);
+document.getElementById("velo-avances").addEventListener("click", function (ev) {
+  if (ev.target.id === "velo-avances") cerrarPdf();
+});
+document.getElementById("dlg-cerrar").addEventListener("click", cerrar);
+document.getElementById("velo").addEventListener("click", function (ev) {
+  if (ev.target.id === "velo") cerrar();
+});
+document.querySelectorAll("[data-abre]").forEach(function (boton) {
+  boton.addEventListener("click", function () { abrir(boton.dataset.abre); });
+});
+function cargarArchivo(f) {
+  if (!f) return;
+  nombreArchivo = f.name || "programa.txt";
+  const lector = new FileReader();
+  lector.onload = function () {
+    fuente.value = String(lector.result || "");
+    numerar();
+    quitarColor();
+  };
+  lector.readAsText(f);
+}
+archivo.addEventListener("change", function () {
+  const f = archivo.files && archivo.files[0];
+  archivo.value = "";
+  cargarArchivo(f);
+});
+const zona = document.getElementById("app");
+let encima = 0;
+function traeArchivo(ev) {
+  return ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types, "Files") !== -1;
+}
+zona.addEventListener("dragenter", function (ev) {
+  if (!traeArchivo(ev)) return;
+  ev.preventDefault();
+  encima++;
+  zona.classList.add("soltando");
+});
+zona.addEventListener("dragover", function (ev) {
+  if (!traeArchivo(ev)) return;
+  ev.preventDefault();
+});
+zona.addEventListener("dragleave", function () {
+  encima = Math.max(0, encima - 1);
+  if (!encima) zona.classList.remove("soltando");
+});
+zona.addEventListener("drop", function (ev) {
+  if (!traeArchivo(ev)) return;
+  ev.preventDefault();
+  encima = 0;
+  zona.classList.remove("soltando");
+  cargarArchivo(ev.dataTransfer.files[0]);
+});
 
 document.getElementById("compilar").addEventListener("click", compilar);
 const corte = document.getElementById("corte");
 let arrastrando = false;
-function altoDe(y) {
-  const header = document.querySelector("header").offsetHeight;
-  const alto = window.innerHeight - y;
-  const maximo = window.innerHeight - header - 128;
-  return Math.max(120, Math.min(maximo, alto));
+function anchoDe(x) {
+  const ancho = window.innerWidth - x;
+  const maximo = window.innerWidth - 240;
+  return Math.max(260, Math.min(maximo, ancho));
 }
 function mover(e) {
   if (!arrastrando || e.buttons !== 1) return;
-  document.body.style.setProperty("--abajo", altoDe(e.clientY) + "px");
+  const cuerpo = document.getElementById("cuerpo");
+  const rect = cuerpo.getBoundingClientRect();
+  const izq = Math.max(220, Math.min(rect.width - 260, e.clientX - rect.left));
+  cuerpo.style.gridTemplateColumns = izq + "px 8px minmax(0, 1fr)";
 }
 function soltar() {
   if (!arrastrando) return;
@@ -203,6 +734,17 @@ corte.addEventListener("pointerdown", function (ev) {
   window.addEventListener("pointerup", soltar);
   window.addEventListener("pointercancel", soltar);
 });
+fuente.addEventListener("input", function () {
+  numerar();
+  quitarColor();
+});
+fuente.addEventListener("scroll", function () {
+  numeros.scrollTop = fuente.scrollTop;
+  const pintura = document.getElementById("pintura");
+  pintura.scrollTop = fuente.scrollTop;
+  pintura.scrollLeft = fuente.scrollLeft;
+});
+numerar();
 fuente.addEventListener("keydown", function (ev) {
   if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
     ev.preventDefault();
@@ -216,6 +758,8 @@ document.querySelectorAll(".tabs button").forEach(function (boton) {
     });
     boton.classList.add("activo");
     actual = boton.dataset.tab;
+    lienzo.hidden = actual !== "dibujo";
+    panel.hidden = actual === "dibujo";
     pintar();
   });
 });
@@ -229,33 +773,145 @@ function compilar() {
   }).then(function (r) { return r.json(); }).then(function (data) {
     ultimo = data;
     const errores = data.errores || [];
+    const foto = document.getElementById("foto");
+    if (data.ok && data.html) foto.srcdoc = data.html;
+    else foto.srcdoc = "";
     if (data.ok) {
       estado.textContent = "sin errores";
       estado.className = "ok";
+      mostrarErrores([]);
+      document.querySelector('.tabs button[data-tab="dibujo"]').click();
     } else {
-      estado.textContent = errores.length + (errores.length === 1 ? " error léxico" : " errores léxicos");
+      estado.textContent = errores.length + (errores.length === 1 ? " error" : " errores");
       estado.className = "mal";
+      mostrarErrores(errores);
+      pintar();
     }
-    pintar();
+    colorear(data);
   }).catch(function () {
     estado.textContent = "falló la compilación";
     estado.className = "mal";
+    quitarColor();
+    mostrarErrores(["No se pudo conectar con el compilador."]);
   });
+}
+function mostrarErrores(lista) {
+  const consola = document.getElementById("consola");
+  const caja = document.getElementById("errores");
+  if (!lista.length) {
+    consola.hidden = true;
+    caja.textContent = "";
+    return;
+  }
+  caja.textContent = lista.join("\n");
+  consola.hidden = false;
+}
+document.getElementById("cerrar-consola").addEventListener("click", function () {
+  document.getElementById("consola").hidden = true;
+});
+
+function indice(src, linea, col) {
+  let i = 0;
+  let n = 1;
+  while (n < linea && i < src.length) {
+    if (src[i] === "\n") n++;
+    i++;
+  }
+  return i + col - 1;
+}
+function claseDe(cat) {
+  if (cat === "RESERVADA") return "kw";
+  if (cat === "TIPO") return "tipo";
+  if (cat === "ATRIBUTO") return "atr";
+  if (cat === "NUMERO") return "lit";
+  if (cat === "COLOR") return "col";
+  if (cat === "CADENA") return "str";
+  if (cat === "OPERADOR") return "op";
+  if (cat === "DELIMITADOR") return "del";
+  return "id";
+}
+function largoEn(src, i, lex) {
+  if (src.slice(i, i + lex.length) === lex) return lex.length;
+  if (src[i] === "#") {
+    let n = 1;
+    while (i + n < src.length && /[0-9a-fA-F]/.test(src[i + n])) n++;
+    return n;
+  }
+  return Math.max(1, lex.length);
+}
+function marcar(src, marcas, i, n, cls) {
+  if (i < 0 || i >= src.length) return;
+  for (let k = 0; k < n && i + k < src.length && src[i + k] !== "\n"; k++) marcas[i + k] = cls;
+}
+function colorear(data) {
+  const src = fuente.value;
+  const pintura = document.getElementById("pintura");
+  const marcas = new Array(src.length);
+  if (data.ok) {
+    const re = /^\s*\d+\s+(\d+):(\d+)\s+(\S+)\s+(.*)$/;
+    String(data.tokens || "").split("\n").forEach(function (linea) {
+      const m = re.exec(linea);
+      if (!m) return;
+      const i = indice(src, +m[1], +m[2]);
+      marcar(src, marcas, i, largoEn(src, i, m[4]), claseDe(m[3]));
+    });
+  } else {
+    const re = /línea (\d+), columna (\d+)(?:, token '([^']*)')?/;
+    (data.errores || []).forEach(function (aviso) {
+      const m = re.exec(aviso);
+      if (!m) return;
+      const i = indice(src, +m[1], +m[2]);
+      const tok = m[3] || "";
+      let n = tok && src.slice(i, i + tok.length) === tok ? tok.length : Math.max(1, tok.length);
+      if (src[i] === "#") n = Math.max(n, largoEn(src, i, tok));
+      marcar(src, marcas, i, n, "mal");
+    });
+  }
+  let html = "";
+  let i = 0;
+  while (i < src.length) {
+    const cls = marcas[i];
+    let j = i + 1;
+    while (j < src.length && marcas[j] === cls) j++;
+    const trozo = src.slice(i, j).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    html += cls ? '<span class="' + cls + '">' + trozo + "</span>" : trozo;
+    i = j;
+  }
+  pintura.innerHTML = html;
+  fuente.classList.add("coloreado");
+  pintura.scrollTop = fuente.scrollTop;
+  pintura.scrollLeft = fuente.scrollLeft;
+}
+function quitarColor() {
+  fuente.classList.remove("coloreado");
+  document.getElementById("pintura").innerHTML = "";
 }
 
 function pintar() {
   if (!ultimo) {
     panel.textContent = "";
+    lienzo.innerHTML = "";
     return;
   }
-  if (actual === "errores") {
-    const errores = ultimo.errores || [];
-    panel.textContent = errores.length ? errores.join("\n") : "No hay errores.";
+  if (actual === "dibujo") {
+    panel.textContent = "";
+    lienzo.innerHTML = "";
+    if (ultimo.ok && ultimo.html) {
+      const marco = document.createElement("iframe");
+      marco.title = "Dibujo generado";
+      marco.style.cssText = "width:100%;height:100%;border:0;background:#fff";
+      marco.srcdoc = ultimo.html;
+      lienzo.appendChild(marco);
+    } else {
+      lienzo.textContent = ultimo.ok ? "No hay salida HTML." : "Corrige los errores para ver el dibujo.";
+    }
     return;
   }
+  lienzo.innerHTML = "";
   panel.textContent = ultimo[actual] || "";
 }
 
 </script>
+<iframe id="foto" title="Dibujo para guardar" style="position:fixed;left:-2000px;top:0;width:680px;height:400px;border:0"></iframe>
 </body>
 </html>
