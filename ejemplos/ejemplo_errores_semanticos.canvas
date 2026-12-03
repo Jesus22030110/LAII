@@ -1,0 +1,43 @@
+// Errores semanticos variados; se analizan hasta alcanzar el limite.
+crear circulo sol;
+crear circulo sol;
+
+desconocida = fantasma + 1;
+objeto_inexistente.x = 10;
+ocultar fantasma;
+mostrar fantasma;
+mover fantasma (1, 2);
+rotar fantasma (45);
+reflejar_h fantasma;
+
+sol.ancho = 10;
+sol.radio = "grande";
+sol.color_fondo = 7;
+sol.x = #abc;
+sol.y = "arriba";
+sol.radio = sol;
+
+numero = 10;
+numero = "diez";
+mal_suma = #abc + 2;
+mal_producto = "texto" * 3;
+division = 8 / 0;
+crear rectangulo sol;
+sol.color_borde = 5;
+sol.color_fondo = "rojo";
+sol.radio = "ancho";
+sol.mensaje = 1;
+sol.fin_x = 10;
+ocultar no_es_figura;
+reflejar_v no_es_figura;
+asignacion = "cadena";
+asignacion = 3;
+division = 9 / 0;
+mal_resta = 4 - #fff;
+
+si ("si" < 2) {
+    ocultar sol;
+}
+mientras (sin_declarar < 4) {
+    mostrar sol;
+}

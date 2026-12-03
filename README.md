@@ -1,14 +1,10 @@
 # CanvasScript
 
-Mini lenguaje para dibujar en un lienzo y animar figuras. El programa se escribe en texto y un compilador lo pasa por las fases de Lenguajes y Autómatas II hasta dejar un HTML que usa canvas.
+CanvasScript es un lenguaje sencillo para crear y manipular figuras. El editor web analiza el programa y muestra el dibujo, el léxico, la tabla de símbolos y los errores. El compilador también puede generar un archivo HTML.
 
-## Cómo ejecutarlo
+## Ejecutar el editor
 
-El repositorio es [https://github.com/Jesus22030110/LAII.git](https://github.com/Jesus22030110/LAII.git).
-
-### Con Docker
-
-Hace falta Docker Desktop (o Docker Engine con el complemento Compose).
+Se necesita Docker Desktop (o Docker Engine con Docker Compose).
 
 ```bash
 git clone https://github.com/Jesus22030110/LAII.git
@@ -16,94 +12,105 @@ cd LAII
 docker compose up --build
 ```
 
-La primera vez tarda: descarga la imagen y compila. El editor queda en [http://127.0.0.1:8765](http://127.0.0.1:8765). Ctrl+C detiene el contenedor.
+Abre [http://127.0.0.1:8765](http://127.0.0.1:8765). La primera ejecución descarga la imagen y compila el proyecto. Para detener el servidor, usa Ctrl+C.
 
-### Sin Docker
-
-Hace falta `make` y un compilador de C. En Mac, si `make` dice que no encuentra `cc`, primero se instalan las herramientas con `xcode-select --install`.
+Sin Docker, en Linux o macOS se necesita `make` y un compilador de C:
 
 ```bash
-git clone https://github.com/Jesus22030110/LAII.git
-cd LAII
 make
 ./canvasscript servir
 ```
 
-La dirección es la misma: [http://127.0.0.1:8765](http://127.0.0.1:8765). Ctrl+C detiene el servidor.
+El editor queda en la misma dirección. En Windows, se puede ejecutar con Docker Desktop o desde WSL.
 
-Para comprobar que el compilador sigue haciendo lo esperado:
+## Usar el editor
+
+Escribe el programa a la izquierda y pulsa **Analizar** (también puedes usar Ctrl+Enter o Cmd+Enter). El lienzo y los paneles de análisis muestran el resultado. Los botones **Info**, **About**, **Ayuda** y **Avances** abren la información del equipo y los documentos del proyecto. **Avances** muestra la documentación final (`web/documentacion_final_LYAII.pdf`) y **About** incluye el enlace al video del proyecto en YouTube.
+
+## El lenguaje
+
+Las variables se crean al asignarles un valor; no se escriben declaraciones de tipo. Los valores pueden ser números enteros o decimales, cadenas entre comillas dobles y colores `#RGB` o `#RRGGBB`.
+
+```canvas
+crear circulo sol;
+sol.x = 120;
+sol.y = 90;
+sol.radio = 32;
+sol.color_fondo = #fbbf24;
+sol.color_borde = #92400e;
+
+paso = 0;
+mientras (paso < 4) {
+    si (paso < 2) {
+        mover sol (120 + paso * 24, 90);
+    } sino {
+        mover sol (168 + paso * 12, 90);
+    }
+    paso = paso + 1;
+}
+```
+
+- Comentarios: `//` hasta el final de la línea y `/* ... */`.
+- Figuras: `circulo`, `rectangulo`, `cuadrado`, `linea`, `texto`, `triangulo` y `poligono`. Se crean con `crear tipo nombre;`.
+- Atributos comunes: `x`, `y`, `color_fondo`, `color_borde` y `grosor_borde`. Según la figura también se admiten `radio`; `ancho` y `alto`; `fin_x` y `fin_y`; `mensaje`; `base` y `altura`; o `numero_lados`.
+- Acciones: `ocultar nombre;`, `mostrar nombre;`, `mover nombre (x, y);`, `rotar nombre (grados);`, `reflejar_h nombre;` y `reflejar_v nombre;`.
+- Control: `si (condición) { ... }`, `sino { ... }` y `mientras (condición) { ... }`.
+- Operadores: `+`, `-`, `*`, `/`; comparaciones `==`, `!=`, `<`, `>`, `<=`, `>=`; y condiciones `&&` y `||`.
+
+El lienzo generado mide 640 × 360 píxeles. La versión actual usa instrucciones `crear` y asignaciones; no usa la sintaxis de declaraciones explícitas como `entero`, `decimal` o `lienzo(...)`.
+
+## Compilar desde la terminal
+
+`make` crea los ejecutables `canvasscript` y `comprobar`. Para ejecutar las pruebas:
 
 ```bash
 make check
 ```
 
-Para compilar un archivo sin abrir el editor:
+Para analizar un ejemplo y generar su HTML en `salida/`:
 
 ```bash
-./canvasscript ejemplos/mosaico.canvas --fases
+./canvasscript ejemplos/ejemplo_correcto.canvas
 ```
 
-Eso imprime el léxico y la tabla de símbolos. En esta entrega no se genera el dibujo.
+El archivo resultante es `salida/ejemplo_correcto.html`. Para imprimir también los tokens, el árbol sintáctico, la tabla de símbolos y las expresiones en posfijo:
 
-En el editor, el programa va a la izquierda y el recuadro del dibujo a la derecha. Abajo están la pila de errores, el léxico y la tabla de símbolos. Ctrl+Enter (o Cmd+Enter) vuelve a analizar. El puerto es el 8765; si ya está ocupado, el servidor no arranca.
-
-## El lenguaje
-
-```canvas
-lienzo(800, 600);
-fondo(#0b1020);
-
-entero columnas = 8;
-decimal paso = 86;
-color tinta = #7dd3fc;
-
-repetir fila desde 0 hasta 5 {
-    repetir col desde 0 hasta columnas {
-        si ((fila + col) % 2 == 0) {
-            color(tinta);
-            circulo(70 + col * paso, 80 + fila * 78, 24);
-        }
-    }
-}
+```bash
+./canvasscript ejemplos/ejemplo_correcto.canvas --fases
 ```
 
-- Tipos: `entero`, `decimal`, `cadena`, `color`. Un entero se puede guardar en un decimal. La división de dos enteros trunca hacia cero; si alguno es decimal, el resultado es decimal.
-- El color se escribe `#RGB` o `#RRGGBB`, sin comillas. El texto va entre comillas.
-- Figuras: `circulo(x, y, radio)`, `rectangulo(x, y, ancho, alto)`, `linea(x1, y1, x2, y2)`, `texto(x, y, cadena, tamaño)`. `dibujar` puede ir delante y no cambia nada.
-- Estilo, y vale para lo que se dibuja después: `color(...)`, `opacidad(...)` entre 0 y 1, `grosor(...)`.
-- `mover(x, y)` cambia el origen. `limpiar()` vuelve a pintar el fondo.
-- Control: `si (cond) { } sino { }`, `repetir i desde 0 hasta n { }`, `mientras (cond) { }`.
-- `&&`, `||` y `no` (también `!`). Comparaciones: `== != < > <= >=`.
-- `cos`, `sen`, `abs` y `aleatorio()`. `PI` ya está declarada.
-- `animar { }` redibuja el programa en cada cuadro. Ahí existe `tiempo`, en segundos. Fuera de ese bloque no se puede usar.
+Se puede elegir otro archivo de salida con `-o`:
 
-`lienzo(ancho, alto)` va en el nivel principal, una sola vez, con enteros constantes entre 1 y 2000. Si se omite, el programa no compila.
+```bash
+./canvasscript ejemplos/ejemplo_correcto.canvas -o salida/mi_dibujo.html
+```
 
-## Fases
+## Fases del compilador
 
-| Fase | Archivo | Qué hace, y de qué tema sale |
+| Fase | Archivo | Función |
 | --- | --- | --- |
-| Léxico | `src/lexer.c` | Parte el texto en tokens: palabras, números, colores, nombres. |
-| Sintaxis | `src/parser.c` | Descenso recursivo. Arma el AST. Si una frase no cuadra, modo pánico hasta `;` o `}` y sigue (tema 3.6). Soltar la bandera de pánico es el papel de `yyerrok`. |
-| Símbolos | `src/simbolos.c` | Pila de ámbitos. Insertar al declarar, buscar del interno hacia afuera (tema 3.5). |
-| Semántico | `src/semantico.c` | Declarada antes de usarse, tipos, y rangos cuando la expresión es constante. |
-| Intermedio | `src/intermedio.c` | La expresión en posfijo, que es un recorrido en postorden del árbol (tema 5.1). |
-| Salida | `src/codegen.c` | Cada nodo emite su fragmento de JavaScript al ser visitado: el esquema de traducción (tema 4.5). |
-
-La gramática es LL(1). La única mirada extra es `color`: si sigue `(`, pinta; si sigue un nombre, declara. No hace falta Bison para generar la tabla: el descenso ya es el analizador, y la acción corre cuando la construcción ya se reconoció, igual que `$$` al reducir.
+| Léxica | `src/lexer.c` | Reconoce identificadores, palabras reservadas, operadores, números, colores y cadenas. |
+| Sintáctica | `src/parser.c` | Analizador recursivo descendente que construye el árbol sintáctico. |
+| Semántica | `src/semantico.c`, `src/simbolos.c` | Comprueba declaraciones, tipos, atributos y acciones sobre figuras. |
+| Intermedia | `src/intermedio.c` | Muestra las expresiones en notación posfija. |
+| Generación | `src/codegen.c` | Genera el HTML y JavaScript del dibujo. |
 
 ## Límites
 
-Conviene decirlos así, porque son los de la técnica y no un descuido:
-
-- En modo pánico el borde es `;` o `}`. Si ese `;` es el de la frase siguiente, esa frase se pierde.
-- La opacidad, el radio y las coordenadas solo se rechazan cuando el valor se puede calcular ya. Si depende de una variable, se deja para la ejecución.
-- Si el programa usa `mover`, las coordenadas no se comparan con el borde del lienzo: el origen ya no es `(0, 0)` y la revisión no persigue ese desplazamiento.
-- `mientras` se corta a 100000 vueltas por cuadro para que un ciclo mal escrito no congele la pestaña.
+- Si hay errores léxicos no se ejecutan las fases siguientes; si hay errores sintácticos, no se hace el análisis semántico.
+- El informe muestra hasta 30 errores y después indica que se truncó.
+- Cada programa admite hasta 96 símbolos.
+- Para evitar ciclos prolongados, la generación limita a 10 000 las iteraciones de `mientras` por ejecución del dibujo.
 
 ## Ejemplos
 
-- `ejemplos/mosaico.canvas` — repetición, `si / sino` y figuras.
-- `ejemplos/orbita.canvas` — `animar` y `tiempo`.
-- `ejemplos/mandala.canvas` — `mover`, seno y coseno.
-- `ejemplos/con_errores.canvas` — un error de cada fase, y una frase de después que sí se analiza.
+- `ejemplos/ejemplo_correcto.canvas`: figuras, atributos, condiciones y ciclo.
+- `ejemplos/mosaico.canvas`: varios tipos de figuras y atributos.
+- `ejemplos/orbita.canvas`: mover, rotar, reflejar y ciclo.
+- `ejemplos/mandala.canvas`: condiciones y ciclos anidados.
+- `ejemplos/con_errores.canvas`: errores léxicos para probar el reporte.
+- `ejemplos/ejemplo_errores_lexicos.canvas`: alcanza el límite de errores léxicos.
+- `ejemplos/ejemplo_errores_sintacticos.canvas`: errores de sintaxis y recuperación del parser.
+- `ejemplos/ejemplo_errores_semanticos.canvas`: errores de tipos, variables, figuras y atributos.
+
+Los ejemplos existentes se conservan porque compilan con esta versión o sirven para probar el manejo de errores.

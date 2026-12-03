@@ -1,0 +1,34 @@
+// Ejemplo valido: figuras, expresiones, condiciones y ciclo.
+
+crear circulo sol;
+sol.x = 120;
+sol.y = 90;
+sol.radio = 32;
+sol.color_fondo = #fbbf24;
+sol.color_borde = #92400e;
+
+crear rectangulo plataforma;
+plataforma.x = 80;
+plataforma.y = 220;
+plataforma.ancho = 180;
+plataforma.alto = 28;
+plataforma.color_fondo = #38bdf8;
+
+crear texto etiqueta;
+etiqueta.x = 300;
+etiqueta.y = 100;
+etiqueta.mensaje = "CanvasScript funciona";
+etiqueta.color_borde = #0f172a;
+
+paso = 0;
+mientras (paso < 4) {
+    si (paso < 2) {
+        mover sol (120 + paso * 24, 90);
+    } sino {
+        mover sol (168 + paso * 12, 90);
+    }
+    paso = paso + 1;
+}
+
+rotar plataforma (5);
+reflejar_h sol;

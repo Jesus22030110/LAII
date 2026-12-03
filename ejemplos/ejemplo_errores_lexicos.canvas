@@ -1,0 +1,3 @@
+// Genera mas errores lexicos que el maximo reportable.
+// El compilador muestra 30 errores y un aviso de truncamiento.
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

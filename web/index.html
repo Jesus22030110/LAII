@@ -227,6 +227,7 @@
   }
   .pantalla b { display: block; margin-bottom: 4px; }
   .pantalla span { color: var(--muted); font-size: 14px; }
+  #txt-about a { color: var(--accent); }
   #velo-avances {
     position: fixed;
     inset: 0;
@@ -540,6 +541,7 @@
       <div><b>Izquierda</b><span>El programa, con el número de cada línea.</span></div>
       <div><b>Derecha</b><span>Dibujo, léxico y tabla de símbolos. La pila de errores se abre abajo.</span></div>
     </div>
+    <p>Video del proyecto: <a href="https://youtu.be/AXjAAaisCik" target="_blank" rel="noopener noreferrer">Ver en YouTube</a></p>
   </div>
 </div>
 <script>
@@ -643,7 +645,7 @@ function cerrarPdf() {
 
 document.getElementById("cargar").addEventListener("click", pedirArchivo);
 document.getElementById("avances").addEventListener("click", function () {
-  abrirPdf("Avances — Documentación de CanvasScript", "/avances.pdf");
+  abrirPdf("Documentación final — CanvasScript", "/documentacion_final_LYAII.pdf");
 });
 document.getElementById("ayuda").addEventListener("click", function () {
   abrirPdf("Ayuda — Manual de uso", "/ayuda.pdf");

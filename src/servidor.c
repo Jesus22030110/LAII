@@ -165,8 +165,8 @@ static void atender(int fd) {
         if (n <= 0) break;
         buf_addn(&cuerpo, tmp, (size_t)n);
     }
-    if (strcmp(metodo, "GET") == 0 && strcmp(ruta, "/avances.pdf") == 0) {
-        servir_archivo(fd, "web/avances.pdf", "application/pdf");
+    if (strcmp(metodo, "GET") == 0 && strcmp(ruta, "/documentacion_final_LYAII.pdf") == 0) {
+        servir_archivo(fd, "web/documentacion_final_LYAII.pdf", "application/pdf");
     } else if (strcmp(metodo, "GET") == 0 && strcmp(ruta, "/ayuda.pdf") == 0) {
         servir_archivo(fd, "web/ayuda.pdf", "application/pdf");
     } else if (strcmp(metodo, "GET") == 0 && strcmp(ruta, "/equipo.jpg") == 0) {
